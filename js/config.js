@@ -1,19 +1,27 @@
 /**
  * SnackzTin Global Client Configuration
- * Supports local development and deployed production (Firebase + Render backend).
+ * Supports local development (any Express port) and deployed production (Firebase + Render backend).
  */
 const DEFAULT_REMOTE_BACKEND = 'https://snackztin.onrender.com';
 
 function getBackendBaseUrl() {
   if (typeof window === 'undefined') return DEFAULT_REMOTE_BACKEND;
 
-  const { hostname, port } = window.location;
+  const { protocol, hostname, port } = window.location;
   const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0' || hostname === '';
 
   if (isLocal) {
-    // If running on local server port 3001, use relative paths
-    if (port === '3001') return '';
-    return 'http://localhost:3001';
+    // If opened via static live-preview server or file://, point to local Express backend
+    if (protocol === 'file:' || ['5500', '5501', '5173', '4173', '8080'].includes(port)) {
+      return 'http://localhost:4000';
+    }
+    // Served directly by local Express server (port 3001, 4000, 10000, etc.)
+    return '';
+  }
+
+  // Same-origin when served directly from Render backend
+  if (hostname.endsWith('.onrender.com')) {
+    return '';
   }
 
   if (window.__SNACKZTIN_BACKEND__) return window.__SNACKZTIN_BACKEND__;

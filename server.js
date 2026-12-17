@@ -121,7 +121,11 @@ function getAuthCookieOptions(req) {
 }
 
 function getUserFromRequest(req) {
-  const token = req.cookies[COOKIE_NAME] || (req.headers.authorization && req.headers.authorization.replace('Bearer ', ''));
+  const authHeader = req.headers.authorization;
+  const bearerToken = authHeader && authHeader.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : (authHeader || '');
+  const token = bearerToken || req.cookies[COOKIE_NAME];
   if (!token) return null;
   try {
     return jwt.verify(token, JWT_SECRET);
@@ -656,19 +660,44 @@ app.put('/api/products/:id', requireAdminAuth, async (req, res) => {
 
     const query = `
       UPDATE choco_products SET
-        title = $1, category = $2, sub_category = $3, cocoa_percentage = $4,
-        mrp = $5, price = $6, featured = $7, best_seller = $8, new_arrival = $9,
-        dietary = $10, shelf_life = $11, ingredients = $12, description = $13,
-        storage_instructions = $14, images = $15, variants = $16, updated_at = CURRENT_TIMESTAMP
+        title = COALESCE($1, title),
+        category = COALESCE($2, category),
+        sub_category = COALESCE($3, sub_category),
+        cocoa_percentage = COALESCE($4, cocoa_percentage),
+        mrp = COALESCE($5, mrp),
+        price = COALESCE($6, price),
+        featured = COALESCE($7, featured),
+        best_seller = COALESCE($8, best_seller),
+        new_arrival = COALESCE($9, new_arrival),
+        dietary = COALESCE($10, dietary),
+        shelf_life = COALESCE($11, shelf_life),
+        ingredients = COALESCE($12, ingredients),
+        description = COALESCE($13, description),
+        storage_instructions = COALESCE($14, storage_instructions),
+        images = COALESCE($15, images),
+        variants = COALESCE($16, variants),
+        updated_at = CURRENT_TIMESTAMP
       WHERE id = $17
       RETURNING *
     `;
 
     const result = await pool.query(query, [
-      title, category, subCategory, cocoaPercentage,
-      mrp, price, Boolean(featured), Boolean(bestSeller), Boolean(newArrival),
-      dietary, shelfLife, ingredients, description, storageInstructions,
-      JSON.stringify(images || []), JSON.stringify(variants || {}),
+      title !== undefined ? title : null,
+      category !== undefined ? category : null,
+      subCategory !== undefined ? subCategory : null,
+      cocoaPercentage !== undefined ? cocoaPercentage : null,
+      mrp !== undefined ? mrp : null,
+      price !== undefined ? price : null,
+      featured !== undefined ? Boolean(featured) : null,
+      bestSeller !== undefined ? Boolean(bestSeller) : null,
+      newArrival !== undefined ? Boolean(newArrival) : null,
+      dietary !== undefined ? dietary : null,
+      shelfLife !== undefined ? shelfLife : null,
+      ingredients !== undefined ? ingredients : null,
+      description !== undefined ? description : null,
+      storageInstructions !== undefined ? storageInstructions : null,
+      images !== undefined ? JSON.stringify(images) : null,
+      variants !== undefined ? JSON.stringify(variants) : null,
       req.params.id
     ]);
 
