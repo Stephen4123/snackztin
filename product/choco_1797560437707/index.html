@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base href="/">
-  <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <script defer src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/firebase-store.js"></script>
   <script src="js/config.js"></script>
@@ -113,7 +117,216 @@
     }
   </style>
 </head>
-<body class="bg-[#fbf7f8] text-[#2b0f18] flex flex-col min-h-screen antialiased selection:bg-[#7a0e32] selection:text-white">
+<body class="bg-[#fbf7f8] text-[#2b0f18] flex flex-col min-h-screen antialiased selection:bg-[#7a0e32] selection:text-white" style="overflow:hidden;">
+
+  <!-- INSTANT FALLING SNACKS PRELOADER (Inline CSS/SVG so it renders at 0ms before CDN scripts) -->
+  <style>
+    #snackztin-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #fffcfd 0%, #fdf0f3 58%, #f6e1e8 100%);
+      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.36s ease;
+    }
+    #snackztin-preloader.is-done {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .st-loader-stage {
+      position: relative;
+      width: 220px;
+      height: 175px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .st-fall-item {
+      position: absolute;
+      top: -42px;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 5px 8px rgba(74, 9, 32, 0.16));
+    }
+    @keyframes stSnackFallLeft {
+      0% { transform: translate3d(-14px, 0, 0) rotate(-35deg) scale(0.8); opacity: 0; }
+      18% { opacity: 1; }
+      72% { opacity: 1; }
+      100% { transform: translate3d(8px, 152px, 0) rotate(145deg) scale(0.95); opacity: 0; }
+    }
+    @keyframes stSnackFallCenter {
+      0% { transform: translate3d(0, 0, 0) rotate(12deg) scale(0.82); opacity: 0; }
+      18% { opacity: 1; }
+      74% { opacity: 1; }
+      100% { transform: translate3d(-4px, 156px, 0) rotate(-130deg) scale(0.95); opacity: 0; }
+    }
+    @keyframes stSnackFallRight {
+      0% { transform: translate3d(14px, 0, 0) rotate(28deg) scale(0.8); opacity: 0; }
+      18% { opacity: 1; }
+      72% { opacity: 1; }
+      100% { transform: translate3d(-10px, 150px, 0) rotate(-160deg) scale(0.95); opacity: 0; }
+    }
+    @keyframes stTinCatch {
+      0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+      45% { transform: translateY(3px) scaleX(1.035) scaleY(0.965); }
+      75% { transform: translateY(-1.5px) scaleX(0.99) scaleY(1.01); }
+    }
+    @keyframes stProgressSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .st-tin-wrap {
+      position: relative;
+      z-index: 5;
+      animation: stTinCatch 0.85s ease-in-out infinite;
+      filter: drop-shadow(0 10px 18px rgba(74, 9, 32, 0.22));
+    }
+    .st-f1 { left: 48px; animation: stSnackFallLeft 1.15s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0s; }
+    .st-f2 { left: 96px; animation: stSnackFallCenter 1.1s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.16s; }
+    .st-f3 { left: 138px; animation: stSnackFallRight 1.18s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.32s; }
+    .st-f4 { left: 70px; animation: stSnackFallCenter 1.08s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.48s; }
+    .st-f5 { left: 118px; animation: stSnackFallRight 1.12s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.64s; }
+    .st-f6 { left: 56px; animation: stSnackFallLeft 1.06s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.8s; }
+    .st-f7 { left: 130px; animation: stSnackFallRight 1.16s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.94s; }
+    .st-f8 { left: 88px; animation: stSnackFallCenter 1.04s cubic-bezier(0.45, 0, 0.85, 0.65) infinite 0.56s; }
+    .st-loader-title {
+      margin-top: 14px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #4a0920;
+      letter-spacing: -0.02em;
+    }
+    .st-loader-sub {
+      margin-top: 4px;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8d6673;
+      letter-spacing: 0.02em;
+    }
+    .st-loader-track {
+      margin-top: 14px;
+      width: 148px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #ebd3dc;
+      overflow: hidden;
+    }
+    .st-loader-bar {
+      width: 55%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7a0e32, #d97706, #7a0e32);
+      animation: stProgressSweep 1.05s ease-in-out infinite;
+    }
+  </style>
+  <div id="snackztin-preloader" role="status" aria-live="polite" aria-label="Loading SnackzTin">
+    <div class="st-loader-stage">
+      <!-- 1. Wavy Golden Potato Chip -->
+      <svg class="st-fall-item st-f1" width="30" height="24" viewBox="0 0 36 28" fill="none">
+        <path d="M3 15C5 6 15 2 25 5C33 7.5 35 16 29 22C23 27 11 26 5 21C2.5 18.8 2 17 3 15Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+        <path d="M8 12C14 10 21 11 27 15" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M10 18C16 16 22 17 26 20" stroke="#f59e0b" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <!-- 2. Rich Dark Chocolate Bar Chunk -->
+      <svg class="st-fall-item st-f2" width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect x="3" y="4" width="26" height="24" rx="4" fill="#4a1822" stroke="#2c0b12" stroke-width="1.5"/>
+        <rect x="7" y="8" width="8" height="7" rx="1.5" fill="#6b2634"/>
+        <rect x="17" y="8" width="8" height="7" rx="1.5" fill="#6b2634"/>
+        <rect x="7" y="17" width="8" height="7" rx="1.5" fill="#5e1f2c"/>
+        <rect x="17" y="17" width="8" height="7" rx="1.5" fill="#5e1f2c"/>
+      </svg>
+      <!-- 3. Roasted Cashew / Nut -->
+      <svg class="st-fall-item st-f3" width="24" height="24" viewBox="0 0 28 28" fill="none">
+        <path d="M19 5C12 4 6 10 7 18C7.6 22.5 12 24.5 15.5 23C18.5 21.7 18.2 18.2 15.8 16.8C13.6 15.5 14 11.8 17 10.6C20.4 9.2 23 5.6 19 5Z" fill="#f3d098" stroke="#c8954c" stroke-width="1.5"/>
+      </svg>
+      <!-- 4. Crispy Choc-Chip Cookie / Crunch -->
+      <svg class="st-fall-item st-f4" width="27" height="27" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="12.5" fill="#d99b52" stroke="#9c6424" stroke-width="1.5"/>
+        <circle cx="11" cy="11" r="2.2" fill="#4a1822"/>
+        <circle cx="19" cy="12" r="1.8" fill="#4a1822"/>
+        <circle cx="15" cy="19" r="2.3" fill="#4a1822"/>
+        <circle cx="20" cy="18.5" r="1.5" fill="#4a1822"/>
+      </svg>
+      <!-- 5. Milk Caramel Chocolate Cube -->
+      <svg class="st-fall-item st-f5" width="25" height="25" viewBox="0 0 28 28" fill="none">
+        <rect x="4" y="4" width="20" height="20" rx="5" fill="#8b4513" stroke="#5c2a08" stroke-width="1.5"/>
+        <path d="M8 9H20" stroke="#c68049" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <!-- 6. Triangle Tortilla / Masala Chip -->
+      <svg class="st-fall-item st-f6" width="28" height="26" viewBox="0 0 32 30" fill="none">
+        <path d="M16 3L29 25C29.5 26 28.8 27 27.6 27H4.4C3.2 27 2.5 26 3 25L16 3Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+        <circle cx="15" cy="15" r="1.2" fill="#9a3412"/>
+        <circle cx="19" cy="21" r="1.2" fill="#9a3412"/>
+        <circle cx="12" cy="22" r="1.1" fill="#9a3412"/>
+      </svg>
+      <!-- 7. Roasted Almond -->
+      <svg class="st-fall-item st-f7" width="22" height="24" viewBox="0 0 24 28" fill="none">
+        <path d="M12 2C17.5 6.5 20 13 18.8 19.2C17.8 24 14.8 26 12 26C9.2 26 6.2 24 5.2 19.2C4 13 6.5 6.5 12 2Z" fill="#a86434" stroke="#6e3a16" stroke-width="1.5"/>
+        <path d="M10 8C9 12 9 17 10.5 21" stroke="#c98958" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <!-- 8. Wavy Ridge Chip -->
+      <svg class="st-fall-item st-f8" width="27" height="22" viewBox="0 0 34 26" fill="none">
+        <ellipse cx="17" cy="13" rx="14" ry="10" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <path d="M7 10C12 8 22 8 27 10" stroke="#eab308" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M8 16C13 14 21 14 26 16" stroke="#eab308" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+
+      <!-- SnackzTin Receptacle at Bottom -->
+      <div class="st-tin-wrap">
+        <svg width="112" height="62" viewBox="0 0 112 62" fill="none">
+          <!-- Back rim interior -->
+          <ellipse cx="56" cy="12" rx="46" ry="9" fill="#330d1a" stroke="#fbbf24" stroke-width="2.2"/>
+          <!-- Tin Body -->
+          <path d="M10 12L18 52C19.5 57.5 35.5 60 56 60C76.5 60 92.5 57.5 94 52L102 12C95 17 77 20 56 20C35 20 17 17 10 12Z" fill="url(#tinBodyGrad)" stroke="#4a0920" stroke-width="1.5"/>
+          <!-- Gold Front Rim Highlight -->
+          <path d="M10 12C17 17.5 35 20.5 56 20.5C77 20.5 95 17.5 102 12" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Tin Emblem -->
+          <rect x="33" y="29" width="46" height="16" rx="8" fill="rgba(255,255,255,0.12)" stroke="rgba(251,191,36,0.55)" stroke-width="1"/>
+          <text x="56" y="40.5" text-anchor="middle" fill="#fde68a" font-family="Georgia, serif" font-size="9.5" font-weight="700" letter-spacing="0.4">SnackzTin</text>
+          <defs>
+            <linearGradient id="tinBodyGrad" x1="10" y1="12" x2="102" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b133b"/>
+              <stop offset="55%" stop-color="#6d0b2c"/>
+              <stop offset="100%" stop-color="#4a0920"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <div class="st-loader-title">SnackzTin</div>
+    <div class="st-loader-sub">Dropping fresh chocolates &amp; crunchy bites...</div>
+    <div class="st-loader-track"><div class="st-loader-bar"></div></div>
+  </div>
+  <script>
+    (function () {
+      window.__stLoaderStart = performance.now();
+      window.__stDismissPreloader = function () {
+        const el = document.getElementById('snackztin-preloader');
+        if (!el || el.dataset.dismissed === '1') return;
+        el.dataset.dismissed = '1';
+        const elapsed = performance.now() - (window.__stLoaderStart || 0);
+        const minDisplayMs = 600;
+        const delay = Math.max(0, minDisplayMs - elapsed);
+        setTimeout(function () {
+          el.classList.add('is-done');
+          document.body.style.overflow = '';
+          setTimeout(function () { el.remove(); }, 400);
+        }, delay);
+      };
+      // Hard safety timeout so slow/blocked external scripts never lock the page
+      setTimeout(function () {
+        if (typeof window.__stDismissPreloader === 'function') window.__stDismissPreloader();
+      }, 4500);
+    })();
+  </script>
 
   <!-- MAIN FIXED SEAMLESS HEADER (Blends over Hero like Aimy's Fashion, Frosted on Scroll) -->
   <header id="main-header" class="fixed top-0 inset-x-0 z-40 hero-header-transparent transition-all duration-300">
@@ -1472,11 +1685,8 @@
       bindEvents();
       updateCartUI();
       showCatalogLoading();
-      await fetchStoreSettings();
-      await Promise.all([fetchCategories(), fetchProducts()]);
-      startRealtimeStoreSync();
 
-      // Initialize Customer Auth Listener
+      // Initialize Customer Auth Listener immediately
       if (window.authService) {
         window.authService.onAuthStateChanged(user => {
           renderUserAccountButton(user);
@@ -1484,8 +1694,28 @@
         });
       }
 
+      // Fetch settings, categories, and products in parallel for fast startup
+      await Promise.all([
+        fetchStoreSettings(),
+        fetchCategories(),
+        fetchProducts()
+      ]);
+
       // Check if URL has ?product=ID or /product/ID
       handleRouting();
+      startRealtimeStoreSync();
+
+      // Wait briefly for critical page resources (max 1200ms after data lands) then dismiss preloader cleanly
+      const waitWindowLoad = document.readyState === 'complete'
+        ? Promise.resolve()
+        : Promise.race([
+            new Promise(resolve => window.addEventListener('load', resolve, { once: true })),
+            new Promise(resolve => setTimeout(resolve, 1200))
+          ]);
+      await waitWindowLoad;
+      if (typeof window.__stDismissPreloader === 'function') {
+        window.__stDismissPreloader();
+      }
     });
 
     window.addEventListener('popstate', () => {
