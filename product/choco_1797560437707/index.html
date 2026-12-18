@@ -600,20 +600,10 @@
               class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Option</label>
-            <select id="checkout-payment-method" class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
-              <option value="WhatsApp Order">WhatsApp Confirmation / Pay Later</option>
-              <option value="UPI">Pay Immediately via UPI / QR Code 📲</option>
-              <option value="COD">Cash on Delivery</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-[#4a0920] uppercase mb-1">Gift Note (Optional)</label>
-            <input type="text" id="checkout-gift-message" placeholder="Gift card message..."
-              class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
-          </div>
+        <div>
+          <label class="block font-bold text-[#4a0920] uppercase mb-1">Gift Note (Optional)</label>
+          <input type="text" id="checkout-gift-message" placeholder="Gift card message..."
+            class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
         </div>
         <div class="pt-2">
           <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -639,10 +629,6 @@
         <a id="confirmed-open-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
           class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md">
           <span>💬 Send Order on WhatsApp</span>
-        </a>
-        <a id="confirmed-pay-upi-btn" href="#" target="_blank" rel="noopener noreferrer"
-          class="hidden w-full py-3 px-4 rounded-xl bg-[#7a0e32] hover:bg-[#5b0823] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md">
-          <span>📲 Pay Now via UPI / QR Code</span>
         </a>
         <button type="button" onclick="document.getElementById('order-confirmed-modal').classList.add('hidden')" class="w-full py-2 text-[#6d4b57] hover:text-[#330d1a] font-bold cursor-pointer">
           Continue Shopping
@@ -2359,7 +2345,7 @@
       const subtotal = orderItems.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 1)), 0);
       const deliveryCharge = computeDeliveryForSubtotal(subtotal);
       const totalAmount = subtotal + deliveryCharge;
-      const paymentMethod = document.getElementById('checkout-payment-method')?.value || 'WhatsApp Order';
+      const paymentMethod = 'WhatsApp Order';
 
       const user = window.authService ? window.authService.getUser() : null;
       const isGuest = Boolean(checkoutSession.guestMode || !user || !user.id);
@@ -2447,19 +2433,9 @@ Thank you for shopping with *${brand}*!`;
           <div class="flex justify-between"><span>Total Payable:</span><b class="text-[#7a0e32]">₹${totalAmount}</b></div>
         `;
         document.getElementById('confirmed-open-whatsapp-btn').href = waUrl;
-        const payBtn = document.getElementById('confirmed-pay-upi-btn');
-        if (payBtn) {
-          const hasUpi = Boolean(storeSettings.upiId || storeSettings.upi_id);
-          payBtn.classList.toggle('hidden', !hasUpi);
-          if (hasUpi) payBtn.href = `/pay?orderId=${encodeURIComponent(orderNumber)}&noRedirect=1`;
-        }
         document.getElementById('order-confirmed-modal').classList.remove('hidden');
 
-        if (paymentMethod === 'UPI' && (storeSettings.upiId || storeSettings.upi_id)) {
-          window.open(`/pay?orderId=${encodeURIComponent(orderNumber)}&noRedirect=1`, '_blank');
-        } else {
-          window.open(waUrl, '_blank');
-        }
+        window.open(waUrl, '_blank');
       } catch (err) {
         if (errBox) {
           errBox.innerText = '❌ ' + (err.message || 'Could not submit order. Please try again.');
