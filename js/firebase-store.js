@@ -442,10 +442,15 @@
   }
 
   function getExpressBackendUrl(endpoint) {
-    if (isLocalExpressServer()) return endpoint;
-    if (typeof global.apiUrl === 'function') return global.apiUrl(endpoint);
     const clean = String(endpoint || '').startsWith('/') ? endpoint : `/${endpoint}`;
+    if (isLocalExpressServer()) return clean;
+    if (global.__SNACKZTIN_BACKEND__) return String(global.__SNACKZTIN_BACKEND__).replace(/\/$/, '') + clean;
     return `https://snackztin.onrender.com${clean}`;
+  }
+
+  function isJsonResponse(res) {
+    const ct = (res && res.headers && res.headers.get('content-type')) || '';
+    return ct.toLowerCase().includes('application/json');
   }
 
   async function generateQrDataUrl(text) {
@@ -561,17 +566,17 @@
         });
       }
 
-      // 2. AUTHENTICATION (Try Express backend JWT first on both local & Render so WhatsApp endpoints stay authenticated)
+      // 2. AUTHENTICATION (Try Express backend JWT first locally or on Render; fall back cleanly to Firestore REST if offline/500/HTML)
       if (path === '/api/auth/login' || path === '/api/auth/me' || path === '/api/auth/logout') {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 12000);
+          const timer = setTimeout(() => controller.abort(), 4500);
           const backendRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), {
             ...options,
             signal: controller.signal
           });
           clearTimeout(timer);
-          if (backendRes.status < 500) {
+          if (backendRes.status < 500 && isJsonResponse(backendRes)) {
             return backendRes;
           }
         } catch (_) {}
@@ -1213,7 +1218,11 @@
         }
 
         if (sub === 'notify-whatsapp' || sub === 'send-payment-request' || sub === 'send-receipt') {
-          return await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
+          const extRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
+          if (!isJsonResponse(extRes)) {
+            return makeResponse({ error: 'WhatsApp service endpoint unavailable right now.' }, 503);
+          }
+          return extRes;
         }
       }
 
@@ -1428,6 +1437,9 @@
       if (path.startsWith('/api/whatsapp')) {
         try {
           const waRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
+          if (!isJsonResponse(waRes) || waRes.status >= 500) {
+            throw new Error(`WhatsApp backend unavailable (${waRes.status})`);
+          }
           if (waRes.status === 401 && path === '/api/whatsapp/status') {
             return makeResponse({
               connected: false,
