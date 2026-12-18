@@ -205,6 +205,7 @@
     .admin-toast.toast-success { border-left-color: #10b981; }
     .admin-toast.toast-error { border-left-color: #ef4444; }
     .admin-toast.toast-warning { border-left-color: #f59e0b; }
+    .hidden { display: none; }
     @keyframes toastSlideIn {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -217,7 +218,7 @@
   <div id="admin-toast-container"></div>
 
   <!-- LOGIN OVERLAY (Shows when not authenticated as Admin) -->
-  <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #090f1d 100%);">
+  <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #090f1d 100%);">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-[#e2e8f0] shadow-2xl text-center relative my-auto">
       <div id="admin-login-logo-container" class="w-16 h-16 rounded-2xl bg-white border border-[#e2e8f0] text-[#4338ca] text-3xl font-serif flex items-center justify-center mx-auto mb-4 shadow-md overflow-hidden">
         <img id="admin-login-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-1.5" onerror="this.classList.add('hidden'); document.getElementById('admin-login-logo-emoji').classList.remove('hidden');">
@@ -258,6 +259,15 @@
       </div>
     </div>
   </div>
+  <script>
+    try {
+      if (!localStorage.getItem('chocolux_admin_token')) {
+        document.getElementById('login-overlay')?.classList.remove('hidden');
+      }
+    } catch (_) {
+      document.getElementById('login-overlay')?.classList.remove('hidden');
+    }
+  </script>
 
   <!-- MOBILE SIDEBAR DRAWER OVERLAY & PANEL (Small Devices < md) -->
   <div id="admin-drawer-container" class="fixed inset-0 z-50 pointer-events-none transition-opacity duration-300 opacity-0 md:hidden">
@@ -1666,9 +1676,24 @@
 
       bindTabs();
       bindForms();
-      await loadStoreSettings();
-      await checkAuth();
+      applyCachedAdminUserBadges();
+      await Promise.all([loadStoreSettings(), checkAuth()]);
     });
+
+    function applyCachedAdminUserBadges(user) {
+      let u = user;
+      if (!u) {
+        try { u = JSON.parse(localStorage.getItem('chocolux_admin_user') || 'null'); } catch (_) { u = null; }
+      }
+      if (!u) return;
+      const userLabel = u.username || u.email || u.name || 'Admin';
+      const emailBadge = document.getElementById('admin-user-email-badge');
+      if (emailBadge) emailBadge.innerText = userLabel;
+      const deskUser = document.getElementById('admin-desktop-user-text');
+      if (deskUser) deskUser.innerText = userLabel;
+      const sideUser = document.getElementById('admin-sidebar-user-label');
+      if (sideUser) sideUser.innerText = u.name || userLabel;
+    }
 
     function showAdminToast(message, type = 'info') {
       const container = document.getElementById('admin-toast-container');
@@ -1776,6 +1801,7 @@
 
       if (res.status === 401 && !endpoint.includes('/api/auth/login') && !endpoint.includes('/api/auth/me')) {
         localStorage.removeItem('chocolux_admin_token');
+        localStorage.removeItem('chocolux_admin_user');
         currentAdminUser = null;
         if (waPollTimer) clearTimeout(waPollTimer);
         showLoginError('Your admin session expired or lacks permission. Please sign in again.');
@@ -1786,26 +1812,30 @@
 
     // 1. Auth Handling (Strict Role Check: role === 'admin')
     async function checkAuth() {
+      const hasToken = Boolean(localStorage.getItem('chocolux_admin_token'));
       try {
         const res = await adminFetch('/api/auth/me');
         if (res.ok) {
           const data = await res.json();
           if (data && data.user && data.user.role === 'admin') {
             currentAdminUser = data.user;
+            try { localStorage.setItem('chocolux_admin_user', JSON.stringify(data.user)); } catch (_) {}
             showLoginError('');
-            const userLabel = data.user.username || data.user.email || data.user.name || 'Admin';
-            const emailBadge = document.getElementById('admin-user-email-badge');
-            if (emailBadge) emailBadge.innerText = userLabel;
-            const deskUser = document.getElementById('admin-desktop-user-text');
-            if (deskUser) deskUser.innerText = userLabel;
-            const sideUser = document.getElementById('admin-sidebar-user-label');
-            if (sideUser) sideUser.innerText = data.user.name || userLabel;
+            applyCachedAdminUserBadges(data.user);
             document.getElementById('login-overlay').classList.add('hidden');
             initializeDashboard();
             return;
           } else if (data && data.user && data.user.role !== 'admin') {
+            localStorage.removeItem('chocolux_admin_token');
+            localStorage.removeItem('chocolux_admin_user');
             showLoginError('Customer account detected. Please sign in with an Administrator account.');
+          } else if (hasToken) {
+            localStorage.removeItem('chocolux_admin_token');
+            localStorage.removeItem('chocolux_admin_user');
           }
+        } else if (res.status === 401) {
+          localStorage.removeItem('chocolux_admin_token');
+          localStorage.removeItem('chocolux_admin_user');
         }
       } catch (err) {
         showLoginError('Cannot reach backend server right now. Check server status and retry.');
@@ -1840,14 +1870,9 @@
           if (data.token) {
             localStorage.setItem('chocolux_admin_token', data.token);
           }
+          try { localStorage.setItem('chocolux_admin_user', JSON.stringify(data.user)); } catch (_) {}
           currentAdminUser = data.user;
-          const userLabel = data.user.username || data.user.email || data.user.name || 'Admin';
-          const emailBadge = document.getElementById('admin-user-email-badge');
-          if (emailBadge) emailBadge.innerText = userLabel;
-          const deskUser = document.getElementById('admin-desktop-user-text');
-          if (deskUser) deskUser.innerText = userLabel;
-          const sideUser = document.getElementById('admin-sidebar-user-label');
-          if (sideUser) sideUser.innerText = data.user.name || userLabel;
+          applyCachedAdminUserBadges(data.user);
           document.getElementById('login-overlay').classList.add('hidden');
           showAdminToast('Signed in to Admin Studio!', 'success');
           initializeDashboard();
@@ -1864,6 +1889,7 @@
 
     async function handleLogout() {
       localStorage.removeItem('chocolux_admin_token');
+      localStorage.removeItem('chocolux_admin_user');
       if (waPollTimer) clearTimeout(waPollTimer);
       try {
         await adminFetch('/api/auth/logout', { method: 'POST' });
