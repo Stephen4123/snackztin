@@ -16,6 +16,11 @@
       min-height: 100vh;
     }
     .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    html { scrollbar-width: thin; scrollbar-color: #b98999 #faf4f6; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #faf4f6; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #b98999 0%, #8b133b 100%); border-radius: 9999px; border: 1.5px solid #faf4f6; }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #8b133b 0%, #5b0823 100%); }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center px-3 py-6 sm:p-6">
@@ -109,10 +114,11 @@
 
   <p class="mt-4 text-[11px] text-rose-950/60 font-medium text-center">Powered by <span id="footer-brand">SnackzTin</span> • Instant Zero-Fee UPI Checkout</p>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/firebase-store.js"></script>
   <script src="/js/config.js"></script>
   <script>
-    const API_BASE = typeof window.getBackendBaseUrl === 'function' ? window.getBackendBaseUrl() : '';
-
     function showError(title, desc) {
       document.getElementById('pay-loading').classList.add('hidden');
       document.getElementById('pay-error').classList.remove('hidden');
@@ -126,7 +132,7 @@
       const customAmount = params.get('amount');
 
       try {
-        const settingsRes = await fetch(`${API_BASE}/api/settings`);
+        const settingsRes = await appFetch('/api/settings');
         const settings = settingsRes.ok ? await settingsRes.json() : {};
 
         const brandName = settings.brandName || settings.brand_name || 'SnackzTin';
@@ -139,7 +145,7 @@
         document.getElementById('footer-brand').textContent = brandName;
         const logoImg = document.getElementById('pay-store-logo');
         if (logoImg && logoUrl) {
-          logoImg.src = logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl.startsWith('/') ? '' : '/'}${logoUrl}`;
+          logoImg.src = typeof formatMediaUrl === 'function' ? formatMediaUrl(logoUrl) : logoUrl;
         }
 
         if (!upiId) {
@@ -148,7 +154,7 @@
 
         let order = null;
         if (orderId) {
-          const ordRes = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}`);
+          const ordRes = await appFetch(`/api/orders/${encodeURIComponent(orderId)}`);
           if (ordRes.ok) {
             order = await ordRes.json();
           } else if (!customAmount) {
@@ -208,7 +214,9 @@
 
         const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(brandName)}&am=${fixedAmount}&cu=INR&tn=${encodeURIComponent('Order #' + ordNumber)}`;
         const qrFallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&color=330d1a&data=${encodeURIComponent(upiUrl)}`;
-        const qrImageUrl = `${API_BASE}/api/pay/qr?orderId=${encodeURIComponent(ordNumber)}&amount=${encodeURIComponent(fixedAmount)}`;
+        const qrImageUrl = (window.firebaseStore && typeof window.firebaseStore.generateQrDataUrl === 'function')
+          ? await window.firebaseStore.generateQrDataUrl(upiUrl)
+          : qrFallbackUrl;
 
         payBtn.href = upiUrl;
         qrImg.onerror = () => { if (qrImg.src !== qrFallbackUrl) qrImg.src = qrFallbackUrl; };
