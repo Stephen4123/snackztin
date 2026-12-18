@@ -131,7 +131,8 @@ function generateToken(user) {
   return jwt.sign(
     { 
       id: user.id, 
-      email: user.email, 
+      username: user.username || null,
+      email: user.email || null, 
       phone: user.phone || '',
       role: user.role || 'customer', 
       name: user.name || user.display_name || 'Customer' 
@@ -204,6 +205,9 @@ async function findUserByIdentifier(identifier) {
 
   const usersRef = db.collection(COLLECTIONS.USERS);
 
+  const byUsername = await usersRef.where('username_lower', '==', cleanInput).limit(1).get();
+  if (!byUsername.empty) return serializeDoc(byUsername.docs[0]);
+
   const byEmail = await usersRef.where('email_lower', '==', cleanInput).limit(1).get();
   if (!byEmail.empty) return serializeDoc(byEmail.docs[0]);
 
@@ -217,10 +221,11 @@ async function findUserByIdentifier(identifier) {
     if (!byLast10.empty) return serializeDoc(byLast10.docs[0]);
   }
 
-  // Fallback scan for legacy docs without email_lower/phone_last10
+  // Fallback scan for legacy docs without email_lower/username_lower/phone_last10
   const allSnap = await usersRef.get();
   for (const docSnap of allSnap.docs) {
     const u = serializeDoc(docSnap);
+    if (u.username && String(u.username).trim().toLowerCase() === cleanInput) return u;
     if (u.email && String(u.email).trim().toLowerCase() === cleanInput) return u;
     const uPhone = normalizePhone(u.phone);
     if (cleanPhone && uPhone === cleanPhone) return u;
@@ -254,6 +259,7 @@ function formatUserResponse(user) {
     uid: user.id,
     name: user.name || user.display_name,
     displayName: user.name || user.display_name,
+    username: user.username || null,
     email: user.email || null,
     phone: user.phone || '',
     role: user.role || 'customer',
@@ -502,11 +508,11 @@ app.post('/api/auth/register', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { email, phoneOrEmail, password } = req.body;
-    const identifier = (email || phoneOrEmail || '').trim();
+    const { username, email, phoneOrEmail, password } = req.body;
+    const identifier = (username || email || phoneOrEmail || '').trim();
 
     if (!identifier || !password) {
-      return res.status(400).json({ error: 'Email or mobile number and password are required.' });
+      return res.status(400).json({ error: 'Username, email, or mobile number and password are required.' });
     }
 
     const user = await findUserByIdentifier(identifier);
@@ -1420,7 +1426,13 @@ app.get('/api/whatsapp/status', requireAdminAuth, (req, res) => {
 
 app.post('/api/whatsapp/restart', requireAdminAuth, async (req, res) => {
   try {
+    if (whatsappService.reconnectTimer) {
+      clearTimeout(whatsappService.reconnectTimer);
+      whatsappService.reconnectTimer = null;
+    }
     whatsappService.isInitializing = false;
+    whatsappService.replacedRetries = 0;
+    whatsappService.disconnectRetries = 0;
     await whatsappService.init();
     res.json({ success: true, message: 'WhatsApp client reinitialized' });
   } catch (err) {
@@ -1760,6 +1772,7 @@ app.get('/api/admin/users', requireAdminAuth, async (req, res) => {
       return {
         id: doc.id,
         name: d.name || d.display_name || 'User',
+        username: d.username || '',
         email: d.email || '',
         phone: d.phone || '',
         role: d.role || 'customer',
@@ -1775,21 +1788,27 @@ app.get('/api/admin/users', requireAdminAuth, async (req, res) => {
 
 app.post('/api/admin/users', requireAdminAuth, async (req, res) => {
   try {
-    const { name, email, phone, password, role } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
+    const { name, username, email, phone, password, role } = req.body;
+    const cleanUsername = String(username || '').trim();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if ((!cleanUsername && !cleanEmail) || !password) {
+      return res.status(400).json({ error: 'Username or email and password are required' });
     }
-    const cleanEmail = String(email).trim().toLowerCase();
-    const existing = await findUserByIdentifier(cleanEmail);
-    if (existing) {
+    if (cleanUsername && (await findUserByIdentifier(cleanUsername))) {
+      return res.status(409).json({ error: 'An account with this username already exists.' });
+    }
+    if (cleanEmail && (await findUserByIdentifier(cleanEmail))) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
     const id = 'usr_' + Date.now();
     const now = new Date().toISOString();
     const newUser = {
       id,
-      name: (name || 'Admin User').trim(),
-      email: cleanEmail,
+      name: (name || cleanUsername || 'Admin User').trim(),
+      username: cleanUsername || null,
+      username_lower: cleanUsername ? cleanUsername.toLowerCase() : null,
+      email: cleanEmail || null,
+      email_lower: cleanEmail || null,
       phone: normalizePhone(phone || ''),
       password_hash: hashPassword(password),
       role: role === 'customer' ? 'customer' : 'admin',
@@ -1803,6 +1822,7 @@ app.post('/api/admin/users', requireAdminAuth, async (req, res) => {
       user: {
         id,
         name: newUser.name,
+        username: newUser.username,
         email: newUser.email,
         phone: newUser.phone,
         role: newUser.role,

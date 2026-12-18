@@ -227,44 +227,34 @@ async function seed() {
       console.log('[ChocoLux Seed] ✅ Seeded default store settings.');
     }
 
-    // 2. Seed Default Admin Accounts
-    const pwdHash = bcrypt.hashSync('admin123', 10);
-    const defaultAdmins = [
-      {
-        id: 'admin_snackztin_1',
-        email: 'admin@snackztin.com',
-        email_lower: 'admin@snackztin.com',
-        display_name: 'SnackzTin Master Admin',
-        name: 'SnackzTin Master Admin'
-      },
-      {
-        id: 'admin_chocolux_1',
-        email: 'admin@chocolux.com',
-        email_lower: 'admin@chocolux.com',
-        display_name: 'ChocoLux Master Admin',
-        name: 'ChocoLux Master Admin'
-      }
-    ];
-    for (const adm of defaultAdmins) {
-      const admRef = db.collection('choco_users').doc(adm.id);
-      const admSnap = await admRef.get();
-      if (!admSnap.exists) {
-        await admRef.set({
-          ...adm,
-          phone: '',
-          phone_last10: '',
-          password_hash: pwdHash,
-          role: 'admin',
-          address: '',
-          city: '',
-          state: '',
-          pincode: '',
-          created_at: now,
-          updated_at: now
-        });
-      }
+    // 2. Seed Superadmin ONLY when SUPERADMIN_PASSWORD is supplied via environment (never hardcoded)
+    const superPass = (process.env.SUPERADMIN_PASSWORD || '').trim();
+    if (superPass) {
+      const pwdHash = bcrypt.hashSync(superPass, 10);
+      await db.collection('choco_users').doc('admin_superadmin').set({
+        id: 'admin_superadmin',
+        username: 'superadmin',
+        username_lower: 'superadmin',
+        email: null,
+        email_lower: null,
+        display_name: 'Super Admin',
+        name: 'Super Admin',
+        phone: '',
+        phone_last10: '',
+        password_hash: pwdHash,
+        role: 'admin',
+        active: true,
+        address: '',
+        city: '',
+        state: '',
+        pincode: '',
+        created_at: now,
+        updated_at: now
+      }, { merge: true });
+      console.log('[ChocoLux Seed] ✅ Verified superadmin user from environment.');
+    } else {
+      console.log('[ChocoLux Seed] ℹ️ SUPERADMIN_PASSWORD not set; skipping admin credential creation.');
     }
-    console.log('[ChocoLux Seed] ✅ Verified default admin users.');
 
     // 3. Seed Categories
     for (const cat of categories) {
