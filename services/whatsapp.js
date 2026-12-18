@@ -1,4 +1,4 @@
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestWaWebVersion, Browsers } = require('@whiskeysockets/baileys');
 const { useFirestoreAuthState } = require('./baileys-firestore-auth');
 const pino = require('pino');
 const qrcode = require('qrcode');
@@ -21,6 +21,11 @@ class WhatsAppService {
     this.db = null;
     this.authManager = null;
     this.isProcessingQueue = false;
+    this.hasPendingQueueRun = false;
+    this.isRender = Boolean(process.env.RENDER || process.env.IS_RENDER || process.env.RENDER_SERVICE_ID);
+    this.sessionId = process.env.WA_SESSION_ID || 'choco_default';
+    this.replacedRetries = 0;
+    this.lastError = null;
   }
 
   setDb(db) {
@@ -84,8 +89,8 @@ class WhatsAppService {
 
       let state, saveCreds;
       if (this.db) {
-        console.log('[WhatsApp] 🔐 Using persistent Firebase Firestore session store.');
-        const auth = await useFirestoreAuthState(this.db, 'choco_default', AUTH_FOLDER);
+        console.log(`[WhatsApp] 🔐 Using persistent Firebase Firestore session store (${this.sessionId}).`);
+        const auth = await useFirestoreAuthState(this.db, this.sessionId, AUTH_FOLDER);
         this.authManager = auth;
         state = auth.state;
         saveCreds = auth.saveCreds;
@@ -96,11 +101,24 @@ class WhatsAppService {
         saveCreds = auth.saveCreds;
       }
 
+      let waVersion = [2, 3000, 1056665813];
+      try {
+        const wv = await fetchLatestWaWebVersion({});
+        if (wv && Array.isArray(wv.version) && wv.isLatest !== false && wv.version[2] >= 1056665813) {
+          waVersion = wv.version;
+          console.log('[WhatsApp] 🌐 Using live WA Web version:', waVersion);
+        }
+      } catch (wvErr) {
+        console.warn('[WhatsApp] Using fallback WA Web version:', waVersion, wvErr.message);
+      }
+      this.waVersion = waVersion;
+
       this.sock = makeWASocket({
+        version: waVersion,
         auth: state,
         printQRInTerminal: false,
         logger: pino({ level: 'silent' }),
-        browser: ['SnackzTin Admin', 'Chrome', '1.0.0'],
+        browser: Browsers.macOS('Chrome'),
         syncFullHistory: false,
         markOnlineOnConnect: true,
         keepAliveIntervalMs: 25000,
@@ -126,6 +144,7 @@ class WhatsAppService {
           this.isConnected = false;
           this.connectedPhone = null;
           const statusCode = lastDisconnect?.error?.output?.statusCode;
+          this.lastError = lastDisconnect?.error?.message ? `${lastDisconnect.error.message} (${statusCode || 'unknown'})` : null;
           const isLoggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401;
           const isReplaced = statusCode === DisconnectReason.connectionReplaced || statusCode === 440;
           const shouldReconnect = !isLoggedOut;
@@ -145,13 +164,26 @@ class WhatsAppService {
           }
 
           if (isReplaced) {
-            console.warn('[WhatsApp] ⚠️ Session replaced by another connection (code: 440). Backing off 30s.');
+            if (!this.isRender) {
+              console.warn('[WhatsApp] ⚠️ Session replaced (440) on local dev; standing down so production retains connection.');
+              this.isInitializing = false;
+              return;
+            }
+            this.replacedRetries = (this.replacedRetries || 0) + 1;
+            if (this.replacedRetries > 3) {
+              console.warn('[WhatsApp] ⚠️ Replaced retry limit (3) reached on Render. Re-link via Admin Portal if needed.');
+              this.isInitializing = false;
+              return;
+            }
+            const backoffMs = 15000 * this.replacedRetries;
+            console.warn(`[WhatsApp] ⚠️ Session replaced (code: 440). Backing off ${backoffMs / 1000}s.`);
             if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
             this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
               this.init();
-            }, 30000);
+            }, backoffMs);
           } else if (shouldReconnect) {
+            this.replacedRetries = 0;
             if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
             this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
@@ -163,6 +195,8 @@ class WhatsAppService {
         } else if (connection === 'open') {
           this.isConnected = true;
           this.currentQR = null;
+          this.replacedRetries = 0;
+          this.lastError = null;
           const userJid = this.sock?.user?.id || '';
           this.connectedPhone = userJid.split(':')[0] || userJid.split('@')[0] || 'Connected';
           console.log(`[WhatsApp] 🚀 WhatsApp Connected successfully! Phone: ${this.connectedPhone}`);
@@ -196,7 +230,11 @@ class WhatsAppService {
     }
     let digits = str.replace(/[^0-9]/g, '');
     if (!digits) return null;
+    // Strip leading zeros (e.g., 08078864233 -> 8078864233; 0091... -> 91...)
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.startsWith('0') && digits.length >= 11) digits = digits.replace(/^0+/, '');
     if (digits.length === 10) digits = '91' + digits;
+    if (digits.length < 11 || digits.length > 15) return null;
     return digits + '@s.whatsapp.net';
   }
 
@@ -263,7 +301,7 @@ class WhatsAppService {
   }
 
   /**
-   * Enqueue a text or PNG-image WhatsApp message into `choco_messages` Firestore collection.
+   * Direct send when connected; gracefully enqueue into `choco_messages` Firestore if offline or failed.
    */
   async enqueueMessage(recipient, messageBody, messageType = 'general', extra = {}) {
     if (!recipient || !messageBody) {
@@ -271,14 +309,30 @@ class WhatsAppService {
       return { success: false, error: 'Recipient and message body required' };
     }
 
+    const formattedJid = this.formatPhone(recipient);
+    if (!formattedJid) {
+      console.warn('[WhatsApp Queue] Invalid phone number skipped:', recipient);
+      return { success: false, error: `Invalid phone number: ${recipient}` };
+    }
+
+    // Attempt direct delivery immediately if connected
+    if (this.isConnected && this.sock) {
+      const sentDirect = await this.dispatchRawMessage(formattedJid, String(messageBody).trim(), extra);
+      if (sentDirect) {
+        return { success: true, queued: false, directSent: true, connected: true };
+      }
+    }
+
     try {
       let messageId = null;
       if (this.db) {
         const docPayload = {
-          recipient: String(recipient).trim(),
+          recipient: formattedJid,
           message_body: String(messageBody).trim(),
           message_type: String(messageType).trim(),
           sent: false,
+          failed: false,
+          retry_count: 0,
           created_at: new Date().toISOString()
         };
         if (extra.mediaBase64) docPayload.media_base64 = extra.mediaBase64;
@@ -287,7 +341,7 @@ class WhatsAppService {
 
         const docRef = await this.db.collection(MESSAGES_COLLECTION).add(docPayload);
         messageId = docRef.id;
-        console.log(`[WhatsApp Queue] 📥 Message #${messageId} queued for ${recipient} [Type: ${messageType}]. Connected: ${this.isConnected}`);
+        console.log(`[WhatsApp Queue] 📥 Message #${messageId} queued for ${formattedJid} [Type: ${messageType}]. Connected: ${this.isConnected}`);
       }
 
       if (this.isConnected && this.sock) {
@@ -304,42 +358,68 @@ class WhatsAppService {
   }
 
   async processQueue() {
-    if (this.isProcessingQueue) return;
+    if (this.isProcessingQueue) {
+      this.hasPendingQueueRun = true;
+      return;
+    }
     if (!this.isConnected || !this.sock || !this.db) return;
 
     this.isProcessingQueue = true;
+    this.hasPendingQueueRun = false;
     try {
-      while (this.isConnected && this.sock) {
-        const snap = await this.db.collection(MESSAGES_COLLECTION)
-          .where('sent', '==', false)
-          .get();
+      const snap = await this.db.collection(MESSAGES_COLLECTION)
+        .where('sent', '==', false)
+        .get();
 
-        if (snap.empty) break;
-
+      if (!snap.empty) {
         const pending = snap.docs
           .map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter(m => m.failed !== true)
           .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
 
-        const msg = pending[0];
-        const sentSuccess = await this.dispatchRawMessage(msg.recipient, msg.message_body, {
-          mediaBase64: msg.media_base64,
-          mediaType: msg.media_type,
-          filename: msg.filename
-        });
+        for (const msg of pending) {
+          if (!this.isConnected || !this.sock) break;
 
-        if (sentSuccess) {
-          await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).update({ sent: true });
-          await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).delete();
-          await new Promise(resolve => setTimeout(resolve, 1500));
-        } else {
-          console.warn(`[WhatsApp Queue] ⛔ Delivery halted at message #${msg.id}`);
-          break;
+          const validJid = this.formatPhone(msg.recipient);
+          if (!validJid) {
+            await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).update({
+              failed: true,
+              error: `Invalid recipient format: ${msg.recipient}`
+            }).catch(() => {});
+            continue;
+          }
+
+          const sentSuccess = await this.dispatchRawMessage(validJid, msg.message_body, {
+            mediaBase64: msg.media_base64,
+            mediaType: msg.media_type,
+            filename: msg.filename
+          });
+
+          if (sentSuccess) {
+            await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).update({ sent: true });
+            await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).delete();
+            await new Promise(resolve => setTimeout(resolve, 1200));
+          } else {
+            const nextRetry = (Number(msg.retry_count) || 0) + 1;
+            const updatePatch = { retry_count: nextRetry, last_attempt: new Date().toISOString() };
+            if (nextRetry >= 3) {
+              updatePatch.failed = true;
+              updatePatch.error = 'Failed after 3 retries';
+              console.warn(`[WhatsApp Queue] ⚠️ Skipping permanently failed message #${msg.id} (${validJid}) after 3 attempts.`);
+            }
+            await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).update(updatePatch).catch(() => {});
+            // Stop only if socket actually disconnected; otherwise continue to next queued item!
+            if (!this.isConnected || !this.sock) break;
+          }
         }
       }
     } catch (err) {
       console.error('[WhatsApp Queue] ❌ Error during queue processing:', err.message);
     } finally {
       this.isProcessingQueue = false;
+      if (this.hasPendingQueueRun && this.isConnected && this.sock) {
+        setImmediate(() => this.processQueue());
+      }
     }
   }
 

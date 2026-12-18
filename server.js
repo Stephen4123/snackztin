@@ -187,7 +187,12 @@ function requireAdminAuth(req, res, next) {
 // FIRESTORE QUERY HELPERS
 // ----------------------------------------------------
 function normalizePhone(raw) {
-  return String(raw || '').replace(/[^0-9]/g, '');
+  let digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('0') && digits.length >= 11) digits = digits.replace(/^0+/, '');
+  if (digits.length === 10) digits = '91' + digits;
+  return digits;
 }
 
 async function findUserByIdentifier(identifier) {
@@ -347,6 +352,8 @@ app.get('/api/settings', async (req, res) => {
       whatsapp_channel_url: row.whatsapp_channel_url || '',
       whatsappChannelJid: row.whatsapp_channel_jid || '',
       whatsapp_channel_jid: row.whatsapp_channel_jid || '',
+      googleDriveScriptUrl: row.google_drive_script_url || 'https://script.google.com/macros/s/AKfycbyZjoVjWL7fyROZ-q8aL1nv7UKcHj5NXYPd7TQ41_vkqXmU6tc9ZQlZA3Nt1L5HXYjK/exec',
+      google_drive_script_url: row.google_drive_script_url || 'https://script.google.com/macros/s/AKfycbyZjoVjWL7fyROZ-q8aL1nv7UKcHj5NXYPd7TQ41_vkqXmU6tc9ZQlZA3Nt1L5HXYjK/exec',
       updatedAt: row.updated_at
     });
   } catch (err) {
@@ -388,6 +395,9 @@ app.put('/api/settings', requireAdminAuth, async (req, res) => {
     const upiId = String(req.body.upiId ?? req.body.upi_id ?? cur.upi_id ?? '').trim();
     const whatsappChannelUrl = String(req.body.whatsappChannelUrl ?? req.body.whatsapp_channel_url ?? cur.whatsapp_channel_url ?? '').trim();
     const whatsappChannelJid = String(req.body.whatsappChannelJid ?? req.body.whatsapp_channel_jid ?? cur.whatsapp_channel_jid ?? '').trim();
+    const googleDriveScriptUrl = String(
+      req.body.googleDriveScriptUrl ?? req.body.google_drive_script_url ?? cur.google_drive_script_url ?? 'https://script.google.com/macros/s/AKfycbyZjoVjWL7fyROZ-q8aL1nv7UKcHj5NXYPd7TQ41_vkqXmU6tc9ZQlZA3Nt1L5HXYjK/exec'
+    ).trim();
     const now = new Date().toISOString();
 
     const payload = {
@@ -409,6 +419,7 @@ app.put('/api/settings', requireAdminAuth, async (req, res) => {
       upi_id: upiId,
       whatsapp_channel_url: whatsappChannelUrl,
       whatsapp_channel_jid: whatsappChannelJid,
+      google_drive_script_url: googleDriveScriptUrl,
       updated_at: now
     };
 
@@ -1522,8 +1533,59 @@ app.post('/api/whatsapp/group/send', requireAdminAuth, async (req, res) => {
 });
 
 // ----------------------------------------------------
-// REST APIS: 7. IMAGE UPLOAD HANDLER
+// REST APIS: 7. IMAGE UPLOAD HANDLER (GOOGLE DRIVE + LOCAL FALLBACK)
 // ----------------------------------------------------
+app.post('/api/upload-drive', async (req, res) => {
+  try {
+    const { base64, filename, mimeType, scriptUrl } = req.body || {};
+    const targetUrl = String(
+      scriptUrl ||
+      'https://script.google.com/macros/s/AKfycbyZjoVjWL7fyROZ-q8aL1nv7UKcHj5NXYPd7TQ41_vkqXmU6tc9ZQlZA3Nt1L5HXYjK/exec'
+    ).trim();
+
+    if (!base64) {
+      return res.status(400).json({ error: 'base64 image payload is required' });
+    }
+    const response = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        base64,
+        filename: filename || `photo_${Date.now()}.jpg`,
+        mimeType: mimeType || 'image/jpeg'
+      })
+    });
+    const text = await response.text();
+    let json = {};
+    try { json = JSON.parse(text); } catch (_) { json = { raw: text }; }
+    if (!response.ok) {
+      return res.status(response.status).json(json);
+    }
+    return res.json(json);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/drive-img/:id', async (req, res) => {
+  try {
+    const id = String(req.params.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!id) return res.status(400).send('Invalid Drive file ID');
+    const driveUrl = `https://lh3.googleusercontent.com/d/${id}`;
+    const imgRes = await fetch(driveUrl);
+    if (!imgRes.ok) {
+      return res.redirect(`https://drive.google.com/uc?export=view&id=${id}`);
+    }
+    const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(buf);
+  } catch (err) {
+    res.status(500).send('Image proxy error');
+  }
+});
+
 app.post('/api/upload', requireAdminAuth, upload.array('images', 5), (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
