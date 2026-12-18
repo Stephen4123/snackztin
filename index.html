@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base href="/">
+  <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-store.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/custom-dropdown.js"></script>
   <link id="site-favicon" rel="icon" type="image/png" href="/uploads/choco-1795357882540-491298133.png">
   <title id="page-title">SnackzTin — Handcrafted Chocolates, Snacks & Mixtures</title>
 
@@ -221,26 +225,6 @@
             Crafted Chocolates, <br class="hidden sm:inline">
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7a0e32] via-[#a21343] to-[#5b0823]" id="hero-brand-name">Crunchy Mixtures &amp; Confections</span>
           </h1>
-
-          <p id="hero-brand-tagline" class="mt-2.5 sm:mt-4 text-xs sm:text-sm text-[#4a2632] max-w-md font-medium leading-relaxed">
-            Explore artisanal dark chocolate bars, roasted nut &amp; dried berry mixtures, caramel crunch, and luxury cold-box gift hampers.
-          </p>
-
-          <!-- Compact Trust Highlight Pills -->
-          <div class="mt-4 sm:mt-6 grid grid-cols-2 sm:inline-grid sm:grid-cols-4 gap-2 max-w-md sm:max-w-none text-[10.5px] sm:text-[11px] font-semibold text-[#330d1a]">
-            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-[#f0dce3] shadow-2xs">
-              <span>🥜</span><span>Nut Mixtures</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-[#f0dce3] shadow-2xs">
-              <span>❄️</span><span>Cold-Box</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-[#f0dce3] shadow-2xs">
-              <span>🌿</span><span>100% Veg</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-[#f0dce3] shadow-2xs">
-              <span>💬</span><span>WhatsApp</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -264,15 +248,12 @@
 
         <div class="flex items-center justify-between sm:justify-end gap-2.5">
           <label for="sort-select" class="text-xs text-[#6d4b57] font-semibold">Sort by:</label>
-          <div class="relative">
-            <select id="sort-select" style="-webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none;" class="pill-select appearance-none pl-4 pr-9 py-2 bg-white border border-[#ecdde2] hover:border-[#d5b3be] rounded-full text-xs font-semibold text-[#330d1a] shadow-2xs focus:outline-none focus:border-[#7a0e32] cursor-pointer transition">
-              <option value="featured">Featured Picks ⭐</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="rating">Top Customer Rated</option>
-            </select>
-            <svg class="w-3.5 h-3.5 text-[#5c3d47] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </div>
+          <select id="sort-select" class="rounded-full bg-white text-xs font-semibold text-[#330d1a] min-w-[165px]">
+            <option value="featured">Featured Picks ⭐</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating">Top Customer Rated</option>
+          </select>
         </div>
       </div>
 
@@ -842,6 +823,25 @@
     </div>
   </div>
 
+  <!-- CUSTOM IN-APP POPUP / DISCLAIMER MODAL (Replaces native browser alert/confirm) -->
+  <div id="app-dialog-modal" class="fixed inset-0 z-[90] bg-[#1b0310]/70 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-[#f4dce3] shadow-2xl text-center space-y-4 transform transition-all">
+      <div id="app-dialog-icon" class="w-12 h-12 rounded-2xl bg-[#fdf0f3] border border-[#f5dfe5] text-2xl flex items-center justify-center mx-auto shadow-2xs">✨</div>
+      <div class="space-y-1.5">
+        <h3 id="app-dialog-title" class="font-serif text-lg font-bold text-[#330d1a]">Notice</h3>
+        <p id="app-dialog-message" class="text-xs sm:text-sm text-[#5c3d47] leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 pt-1">
+        <button type="button" id="app-dialog-cancel-btn" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-[#fdf7f9] hover:bg-[#fae7ed] text-[#4a0920] border border-[#ecd7df] text-xs font-bold transition cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="app-dialog-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#7a0e32] to-[#5b0823] hover:opacity-95 text-white text-xs font-bold shadow-md transition cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- FOOTER (Aimy's Fashion Deep Wine-Burgundy Theme) -->
   <footer class="bg-[#2b0714] text-[#d8bec7] border-t border-[#421022] pt-10 pb-7 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -921,6 +921,50 @@
         toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
       }, 2200);
     }
+
+    // Custom In-App Popup / Disclaimer Dialog (Never uses native browser alert/confirm)
+    function showAppPopup({ title = '', message = '', icon = '✨', okText = 'OK', cancelText = 'Cancel', showCancel = false } = {}) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('app-dialog-modal');
+        const iconEl = document.getElementById('app-dialog-icon');
+        const titleEl = document.getElementById('app-dialog-title');
+        const msgEl = document.getElementById('app-dialog-message');
+        const okBtn = document.getElementById('app-dialog-ok-btn');
+        const cancelBtn = document.getElementById('app-dialog-cancel-btn');
+
+        if (!modal || !okBtn) {
+          showQuickToast(message, icon);
+          return resolve(true);
+        }
+
+        iconEl.innerText = icon || '✨';
+        titleEl.innerText = title || (storeSettings?.brandName || 'SnackzTin');
+        msgEl.innerText = message || '';
+        okBtn.innerText = okText || 'OK';
+        cancelBtn.innerText = cancelText || 'Cancel';
+        cancelBtn.classList.toggle('hidden', !showCancel);
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        modal.onclick = (e) => {
+          if (e.target === modal) cleanup(showCancel ? false : true);
+        };
+
+        modal.classList.remove('hidden');
+        okBtn.focus();
+      });
+    }
+
+    // Override native window.alert so no browser alert popup ever appears
+    window.alert = (msg) => showAppPopup({ message: String(msg || ''), icon: 'ℹ️' });
 
     // Quick Add to Cart from Card
     function quickAddToCart(productId, event) {
@@ -1162,7 +1206,11 @@
         document.body.style.overflow = '';
         resumePendingOrderAction(res.user);
       } else {
-        alert(res.error || 'Invalid credentials');
+        showAppPopup({
+          title: 'Sign In Failed',
+          message: res.error || 'Invalid credentials',
+          icon: '🔐'
+        });
       }
     }
 
@@ -1193,7 +1241,11 @@
         document.body.style.overflow = '';
         resumePendingOrderAction(res.user);
       } else {
-        alert(res.error || 'Registration failed');
+        showAppPopup({
+          title: 'Registration Error',
+          message: res.error || 'Registration failed',
+          icon: '⚠️'
+        });
       }
     }
 
@@ -1214,10 +1266,18 @@
       btn.innerText = 'Save & Reset Password';
 
       if (res.success) {
-        alert('Password updated successfully! Please sign in with your new password.');
+        await showAppPopup({
+          title: 'Password Updated',
+          message: 'Password updated successfully! Please sign in with your new password.',
+          icon: '✅'
+        });
         showLoginForm();
       } else {
-        alert(res.error || 'Failed to update password');
+        showAppPopup({
+          title: 'Reset Failed',
+          message: res.error || 'Failed to update password',
+          icon: '⚠️'
+        });
       }
     }
 
@@ -1272,7 +1332,7 @@
       `;
 
       try {
-        const res = await fetch(apiUrl('/api/orders?my=true'), {
+        const res = await appFetch('/api/orders?my=true', {
           headers: window.authService.getAuthHeaders(),
           credentials: 'include'
         });
@@ -1459,7 +1519,7 @@
     // 1. Settings
     async function fetchStoreSettings() {
       try {
-        const res = await fetch(apiUrl('/api/settings'));
+        const res = await appFetch('/api/settings');
         if (res.ok) {
           const data = await res.json();
           storeSettings = { ...storeSettings, ...data };
@@ -1557,7 +1617,7 @@
     // 2. Categories
     async function fetchCategories() {
       try {
-        const res = await fetch(apiUrl('/api/categories'));
+        const res = await appFetch('/api/categories');
         if (res.ok) {
           const cats = await res.json();
           allCategories = Array.isArray(cats) ? cats : [];
@@ -1617,7 +1677,7 @@
     // 3. Products
     async function fetchProducts() {
       try {
-        const res = await fetch(apiUrl('/api/products'));
+        const res = await appFetch('/api/products');
         if (res.ok) {
           const prods = await res.json();
           allProducts = Array.isArray(prods) ? prods : [];
@@ -1781,7 +1841,7 @@
       let p = allProducts.find(item => String(item.id) === String(productId));
       if (!p) {
         try {
-          const res = await fetch(apiUrl(`/api/products/${productId}`));
+          const res = await appFetch(`/api/products/${productId}`);
           if (res.ok) {
             p = await res.json();
             if (p && p.id) {
@@ -2103,7 +2163,7 @@
 
     function openCheckoutModalForItems(itemsList, mode = 'cart', guestMode = false) {
       const items = (Array.isArray(itemsList) ? itemsList : []).map(it => ({ ...it }));
-      if (!items.length) return alert('Your cart is empty!');
+      if (!items.length) return showAppPopup({ title: 'Empty Bag', message: 'Your shopping bag is empty!', icon: '🛍️' });
 
       checkoutSession = { mode, items, guestMode: Boolean(guestMode) };
 
@@ -2324,7 +2384,7 @@
     async function handleCheckoutSubmit(e) {
       e.preventDefault();
       const orderItems = (checkoutSession.items && checkoutSession.items.length > 0) ? checkoutSession.items : cart;
-      if (orderItems.length === 0) return alert('Your cart is empty!');
+      if (orderItems.length === 0) return showAppPopup({ title: 'Empty Bag', message: 'Your shopping bag is empty!', icon: '🛍️' });
 
       const errBox = document.getElementById('checkout-error-box');
       if (errBox) errBox.classList.add('hidden');
@@ -2372,7 +2432,7 @@
           ? window.authService.getAuthHeaders()
           : { 'Content-Type': 'application/json' };
 
-        const res = await fetch(apiUrl('/api/orders'), {
+        const res = await appFetch('/api/orders', {
           method: 'POST',
           headers,
           credentials: 'include',
@@ -2443,7 +2503,11 @@ Thank you for shopping with *${brand}*!`;
           errBox.innerText = '❌ ' + (err.message || 'Could not submit order. Please try again.');
           errBox.classList.remove('hidden');
         } else {
-          alert(err.message || 'Could not submit order. Please try again.');
+          showAppPopup({
+            title: 'Order Failed',
+            message: err.message || 'Could not submit order. Please try again.',
+            icon: '⚠️'
+          });
         }
       } finally {
         const btn = document.getElementById('submit-order-btn');
@@ -2458,8 +2522,8 @@ Thank you for shopping with *${brand}*!`;
       if (!input) return;
 
       try {
-        const res = await fetch(apiUrl(`/api/orders/${input}`));
-        if (!res.ok) return alert('Order not found. Please verify your Order ID.');
+        const res = await appFetch(`/api/orders/${input}`);
+        if (!res.ok) return showAppPopup({ title: 'Order Not Found', message: 'Order not found. Please verify your Order ID.', icon: '📦' });
 
         const order = await res.json();
         document.getElementById('track-display-id').innerText = '#' + order.order_number;
@@ -2476,7 +2540,7 @@ Thank you for shopping with *${brand}*!`;
 
         document.getElementById('track-result-container').classList.remove('hidden');
       } catch (err) {
-        alert('Error fetching order tracking details.');
+        showAppPopup({ title: 'Tracking Error', message: 'Error fetching order tracking details.', icon: '⚠️' });
       }
     }
 
@@ -2524,7 +2588,7 @@ Thank you for shopping with *${brand}*!`;
       document.getElementById('sort-select').addEventListener('change', applySearchAndFilter);
 
       document.getElementById('open-checkout-modal-btn').addEventListener('click', () => {
-        if (cart.length === 0) return alert('Your cart is empty!');
+        if (cart.length === 0) return showAppPopup({ title: 'Empty Bag', message: 'Your shopping bag is empty!', icon: '🛍️' });
         beginOrderCheckout(cart, 'cart');
       });
       document.getElementById('close-checkout-modal-btn').addEventListener('click', () => {
