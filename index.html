@@ -1476,6 +1476,7 @@
       showCatalogLoading();
       await fetchStoreSettings();
       await Promise.all([fetchCategories(), fetchProducts()]);
+      startRealtimeStoreSync();
 
       // Initialize Customer Auth Listener
       if (window.authService) {
@@ -1683,22 +1684,312 @@
       else applySearchAndFilter();
     }
 
-    // 3. Products
+    // 3. Products & Real-Time Storefront Sync
+    let lastProductsSignature = '';
+    let lastCategoriesSignature = '';
+    let lastSettingsSignature = '';
+    let isRealtimeSnapshotActive = false;
+
+    function getProductsSignature(list) {
+      if (!Array.isArray(list)) return '';
+      return list.map(p => [
+        p.id,
+        p.updated_at || '',
+        p.title || '',
+        p.category || '',
+        p.price ?? '',
+        p.mrp ?? '',
+        p.is_published !== false ? '1' : '0',
+        p.sort_order ?? '',
+        p.featured ? '1' : '0',
+        p.best_seller ? '1' : '0',
+        p.out_of_stock ? '1' : '0',
+        JSON.stringify(p.images || []),
+        JSON.stringify(p.variants || {})
+      ].join('|')).join(';;');
+    }
+
+    function refreshOpenProductDetailInPlace(p) {
+      const productView = document.getElementById('view-product');
+      if (!productView || productView.classList.contains('hidden')) return;
+      if (!p) {
+        currentProductDetail = null;
+        if (typeof showQuickToast === 'function') {
+          showQuickToast('This product was removed or unpublished by admin.', '🍫');
+        }
+        navigateTo('listing', true);
+        return;
+      }
+      currentProductDetail = p;
+      const brand = storeSettings.brandName || storeSettings.brand_name || 'SnackzTin';
+      document.title = `${p.title} — ${brand}`;
+      document.getElementById('page-breadcrumb-cat').innerText = p.category || '';
+      document.getElementById('page-breadcrumb-title').innerText = p.title || '';
+      const catLine = p.cocoa_percentage ? `${p.category} • ${p.cocoa_percentage}` : p.category;
+      document.getElementById('detail-category').innerText = String(catLine || '').toUpperCase();
+      document.getElementById('detail-title').innerText = p.title || '';
+      document.getElementById('detail-price').innerText = `₹${p.price}`;
+      document.getElementById('detail-mrp').innerText = p.mrp > p.price ? `₹${p.mrp}` : '';
+      document.getElementById('detail-description').innerText = p.description || '';
+      document.getElementById('detail-ingredients').innerText = p.ingredients || 'Handcrafted with Pure Cocoa Butter, Whole Roasted Nuts and Natural Spices.';
+      document.getElementById('detail-cocoa-badge').innerText = p.cocoa_percentage || 'Artisan Recipe';
+
+      const discEl = document.getElementById('detail-discount');
+      if (discEl) {
+        if (p.mrp > p.price) {
+          const pct = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+          discEl.innerText = `Save ${pct}% OFF`;
+          discEl.classList.remove('hidden');
+        } else {
+          discEl.classList.add('hidden');
+        }
+      }
+
+      const rawImages = Array.isArray(p.images) && p.images.length ? p.images : ['https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=800&q=80'];
+      const images = rawImages.map(img => formatMediaUrl(img));
+      const mainImg = document.getElementById('detail-main-img');
+      if (mainImg && images[0]) mainImg.src = images[0];
+
+      const vars = p.variants || {};
+      const keys = Object.keys(vars);
+      if (!keys.includes(selectedDetailVariant)) {
+        selectedDetailVariant = keys[0] || 'Standard';
+      }
+      const varNameEl = document.getElementById('detail-selected-var-name');
+      if (varNameEl) varNameEl.innerText = selectedDetailVariant;
+
+      const varsContainer = document.getElementById('detail-variants-container');
+      if (varsContainer) {
+        varsContainer.innerHTML = keys.map(key => `
+          <button onclick="selectDetailVariant('${key}', this)" class="detail-var-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${key === selectedDetailVariant ? 'bg-[#7a0e32] text-white border-[#7a0e32] shadow-xs' : 'bg-white text-[#330d1a] border-[#ecd7df] hover:border-[#7a0e32]'}">
+            ${key}
+          </button>
+        `).join('');
+      }
+
+      updateDetailStockStatus();
+      updateDetailSubtotal();
+      loadDetailRelatedProducts(p.category, p.id);
+    }
+
+    function applyLiveProductsUpdate(nextProducts) {
+      const normalized = Array.isArray(nextProducts) ? nextProducts : [];
+      const nextSig = getProductsSignature(normalized);
+      if (nextSig === lastProductsSignature && allProducts.length === normalized.length) {
+        return;
+      }
+      lastProductsSignature = nextSig;
+      allProducts = normalized;
+      applySearchAndFilter();
+
+      if (currentProductDetail) {
+        const updated = allProducts.find(x => String(x.id) === String(currentProductDetail.id)) || null;
+        refreshOpenProductDetailInPlace(updated);
+      }
+    }
+
     async function fetchProducts() {
       try {
         const res = await appFetch('/api/products');
         if (res.ok) {
           const prods = await res.json();
-          allProducts = Array.isArray(prods) ? prods : [];
+          applyLiveProductsUpdate(Array.isArray(prods) ? prods : []);
         } else {
-          allProducts = [];
+          applyLiveProductsUpdate([]);
         }
       } catch (err) {
         console.error('Could not load products from database:', err);
-        allProducts = [];
-      } finally {
-        applySearchAndFilter();
+        applyLiveProductsUpdate([]);
       }
+    }
+
+    function normalizeFirestoreDocData(val) {
+      if (val && typeof val.toDate === 'function') {
+        try { return val.toDate().toISOString(); } catch (_) { return String(val); }
+      }
+      if (Array.isArray(val)) return val.map(normalizeFirestoreDocData);
+      if (val && typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) {
+          out[k] = normalizeFirestoreDocData(v);
+        }
+        return out;
+      }
+      return val;
+    }
+
+    function mapSnapshotSettings(r = {}) {
+      return {
+        ...storeSettings,
+        id: 1,
+        brandName: r.brand_name || 'SnackzTin',
+        brand_name: r.brand_name || 'SnackzTin',
+        tagline: r.tagline || '',
+        logoUrl: r.logo_url || storeSettings.logoUrl || '/uploads/choco-1795357882540-491298133.png',
+        logo_url: r.logo_url || storeSettings.logo_url || '/uploads/choco-1795357882540-491298133.png',
+        whatsappNumber: r.whatsapp_number || '918078864233',
+        whatsapp_number: r.whatsapp_number || '918078864233',
+        contactEmail: r.contact_email || 'orders@snackztin.com',
+        contact_email: r.contact_email || 'orders@snackztin.com',
+        contactPhone: r.contact_phone || '+91 80788 64233',
+        contact_phone: r.contact_phone || '+91 80788 64233',
+        announcementText: r.announcement_text || '',
+        announcement_text: r.announcement_text || '',
+        announcementEnabled: r.announcement_enabled === true,
+        announcement_enabled: r.announcement_enabled === true,
+        heroBackgroundUrl: r.hero_background_url || '/assets/hero-chocolates-bg.jpg',
+        hero_background_url: r.hero_background_url || '/assets/hero-chocolates-bg.jpg',
+        heroBackgroundEnabled: r.hero_background_enabled !== false,
+        hero_background_enabled: r.hero_background_enabled !== false,
+        minFreeShipping: r.min_free_shipping !== undefined ? Number(r.min_free_shipping) : 799,
+        min_free_shipping: r.min_free_shipping !== undefined ? Number(r.min_free_shipping) : 799,
+        deliveryCharge: r.delivery_charge !== undefined ? Number(r.delivery_charge) : 60,
+        delivery_charge: r.delivery_charge !== undefined ? Number(r.delivery_charge) : 60,
+        freeDeliveryForAll: Boolean(r.free_delivery_for_all),
+        free_delivery_for_all: Boolean(r.free_delivery_for_all),
+        upiId: r.upi_id || '',
+        upi_id: r.upi_id || '',
+        whatsappChannelUrl: r.whatsapp_channel_url || '',
+        whatsapp_channel_url: r.whatsapp_channel_url || ''
+      };
+    }
+
+    async function startRealtimeStoreSync() {
+      const cols = window.CHOCO_COLLECTIONS || {
+        SETTINGS: 'choco_store_settings',
+        CATEGORIES: 'choco_categories',
+        PRODUCTS: 'choco_products'
+      };
+
+      const handleSyncSignal = (collectionName) => {
+        if (!collectionName || collectionName === cols.PRODUCTS) {
+          fetchProducts();
+        }
+        if (!collectionName || collectionName === cols.CATEGORIES) {
+          fetchCategories().then(() => {
+            if (currentCategory !== 'All' && !allCategories.some(c => c.name === currentCategory)) {
+              currentCategory = 'All';
+              renderCategoryPills(allCategories);
+              applySearchAndFilter();
+            }
+          });
+        }
+        if (!collectionName || collectionName === cols.SETTINGS) {
+          fetchStoreSettings();
+        }
+      };
+
+      // 1. Instant cross-tab sync within the same browser (BroadcastChannel + localStorage)
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('snackztin_live_sync');
+          ch.onmessage = (evt) => {
+            handleSyncSignal(evt?.data?.collection);
+          };
+        }
+      } catch (_) {}
+
+      window.addEventListener('storage', (evt) => {
+        if (evt.key === 'snackztin_live_sync_evt' && evt.newValue) {
+          try {
+            const data = JSON.parse(evt.newValue);
+            handleSyncSignal(data?.collection);
+          } catch (_) {
+            handleSyncSignal();
+          }
+        }
+      });
+
+      // 2. Real-time multi-device Firestore SDK onSnapshot listeners
+      try {
+        if (window.SNACKZTIN_FIREBASE_CONFIG) {
+          const [fbApp, fbStore] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
+          ]);
+          const existingApps = fbApp.getApps();
+          const liveApp = existingApps.find(a => a.name === 'snackztin-live')
+            || fbApp.initializeApp(window.SNACKZTIN_FIREBASE_CONFIG, 'snackztin-live');
+          const db = fbStore.getFirestore(liveApp);
+
+          fbStore.onSnapshot(fbStore.collection(db, cols.PRODUCTS), (snapshot) => {
+            isRealtimeSnapshotActive = true;
+            const liveRows = [];
+            snapshot.forEach((docSnap) => {
+              const raw = normalizeFirestoreDocData(docSnap.data() || {});
+              const item = { id: docSnap.id, ...raw };
+              if (item.is_published !== false) {
+                liveRows.push(item);
+              }
+            });
+            liveRows.sort((a, b) => {
+              const ao = a.sort_order !== undefined && a.sort_order !== null ? Number(a.sort_order) : 999999;
+              const bo = b.sort_order !== undefined && b.sort_order !== null ? Number(b.sort_order) : 999999;
+              if (ao !== bo) return ao - bo;
+              const fDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+              if (fDiff !== 0) return fDiff;
+              return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            });
+            applyLiveProductsUpdate(liveRows);
+          }, (err) => {
+            console.warn('[LiveSync] Products onSnapshot fallback:', err?.message || err);
+            isRealtimeSnapshotActive = false;
+          });
+
+          fbStore.onSnapshot(fbStore.collection(db, cols.CATEGORIES), (snapshot) => {
+            const cats = [];
+            snapshot.forEach((docSnap) => {
+              cats.push({ id: docSnap.id, ...normalizeFirestoreDocData(docSnap.data() || {}) });
+            });
+            cats.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+            const sig = JSON.stringify(cats.map(c => `${c.id}|${c.name}|${c.icon}`));
+            if (sig !== lastCategoriesSignature) {
+              lastCategoriesSignature = sig;
+              allCategories = cats;
+              if (currentCategory !== 'All' && !allCategories.some(c => c.name === currentCategory)) {
+                currentCategory = 'All';
+              }
+              renderCategoryPills(allCategories);
+              applySearchAndFilter();
+            }
+          }, (err) => {
+            console.warn('[LiveSync] Categories onSnapshot fallback:', err?.message || err);
+          });
+
+          fbStore.onSnapshot(fbStore.doc(db, cols.SETTINGS, '1'), (docSnap) => {
+            if (!docSnap.exists()) return;
+            const raw = normalizeFirestoreDocData(docSnap.data() || {});
+            const nextSettings = mapSnapshotSettings(raw);
+            const sig = JSON.stringify(nextSettings);
+            if (sig !== lastSettingsSignature) {
+              lastSettingsSignature = sig;
+              storeSettings = nextSettings;
+              applyStoreSettings();
+            }
+          }, (err) => {
+            console.warn('[LiveSync] Settings onSnapshot fallback:', err?.message || err);
+          });
+        }
+      } catch (err) {
+        console.warn('[LiveSync] Modular Firestore listener unavailable, using polling fallback:', err?.message || err);
+      }
+
+      // 3. Visibility / focus refresh & polling fallback if onSnapshot is unavailable
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isRealtimeSnapshotActive) {
+          handleSyncSignal();
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (!isRealtimeSnapshotActive) {
+          handleSyncSignal();
+        }
+      });
+      setInterval(() => {
+        if (!document.hidden && !isRealtimeSnapshotActive) {
+          fetchProducts();
+        }
+      }, 8000);
     }
 
     function applySearchAndFilter() {

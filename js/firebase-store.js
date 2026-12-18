@@ -120,6 +120,25 @@
     return fromFirestoreDoc(await res.json());
   }
 
+  function emitLiveSync(collectionName) {
+    if (collectionName !== COLS.PRODUCTS && collectionName !== COLS.CATEGORIES && collectionName !== COLS.SETTINGS) {
+      return;
+    }
+    const payload = { type: 'sync', collection: collectionName, ts: Date.now() };
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel('snackztin_live_sync');
+        ch.postMessage(payload);
+        ch.close();
+      }
+    } catch (_) {}
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('snackztin_live_sync_evt', JSON.stringify(payload));
+      }
+    } catch (_) {}
+  }
+
   async function restSetDoc(collectionName, docId, data) {
     const url = `${REST_BASE}/${collectionName}/${encodeURIComponent(docId)}?key=${API_KEY}`;
     const res = await fetch(url, {
@@ -131,7 +150,9 @@
       const errBody = await res.json().catch(() => ({}));
       throw new Error(errBody?.error?.message || `Firestore SET doc failed (${res.status})`);
     }
-    return fromFirestoreDoc(await res.json());
+    const doc = fromFirestoreDoc(await res.json());
+    emitLiveSync(collectionName);
+    return doc;
   }
 
   async function restPatchDoc(collectionName, docId, partialData) {
@@ -148,7 +169,9 @@
       const errBody = await res.json().catch(() => ({}));
       throw new Error(errBody?.error?.message || `Firestore PATCH doc failed (${res.status})`);
     }
-    return fromFirestoreDoc(await res.json());
+    const doc = fromFirestoreDoc(await res.json());
+    emitLiveSync(collectionName);
+    return doc;
   }
 
   async function restDeleteDoc(collectionName, docId) {
@@ -158,6 +181,7 @@
       const errBody = await res.json().catch(() => ({}));
       throw new Error(errBody?.error?.message || `Firestore DELETE doc failed (${res.status})`);
     }
+    emitLiveSync(collectionName);
     return true;
   }
 
