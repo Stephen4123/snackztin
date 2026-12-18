@@ -1318,15 +1318,39 @@ app.delete('/api/orders/:id', requireAdminAuth, async (req, res) => {
   }
 });
 
-app.post('/api/orders/:id/notify-whatsapp', requireAdminAuth, async (req, res) => {
+app.post('/api/orders/:id/notify-whatsapp', async (req, res) => {
   try {
+    const caller = getUserFromRequest(req);
+    const isAdmin = Boolean(caller && caller.role === 'admin');
+    const eventType = req.body.event || '';
+
+    if (!isAdmin && eventType !== 'order_placed') {
+      return res.status(401).json({ error: 'Unauthorized: Admin privileges required.' });
+    }
+
     const docRef = db.collection(COLLECTIONS.ORDERS).doc(req.params.id);
     const snap = await docRef.get();
     if (!snap.exists) return res.status(404).json({ error: 'Order not found' });
     const order = serializeDoc(snap);
+
+    if (eventType === 'order_placed') {
+      if (!isAdmin) {
+        const createdMs = new Date(order.created_at || 0).getTime();
+        if (!createdMs || (Date.now() - createdMs) > 5 * 60 * 1000) {
+          return res.status(403).json({ error: 'Order notification window expired.' });
+        }
+        if (order.wa_placed_notified) {
+          return res.json({ success: true, result: { skipped: true, reason: 'already_notified' } });
+        }
+        await docRef.update({ wa_placed_notified: true }).catch(() => {});
+      }
+      const result = await whatsappService.notifyOrderPlaced(order, { force: Boolean(isAdmin && req.body.force) });
+      return res.json({ success: true, result });
+    }
+
     const targetStatus = req.body.status || order.order_status || 'Pending';
     const note = req.body.note || '';
-    const result = await whatsappService.notifyOrderStatus(order, targetStatus, note, { force: true });
+    const result = await whatsappService.notifyOrderStatus(order, targetStatus, note, { force: Boolean(req.body.force) });
     res.json({ success: true, result });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1420,7 +1444,8 @@ app.post('/api/orders/:id/send-receipt', requireAdminAuth, async (req, res) => {
 // ----------------------------------------------------
 // REST APIS: 6. WHATSAPP BAILEYS CLIENT MANAGEMENT
 // ----------------------------------------------------
-app.get('/api/whatsapp/status', requireAdminAuth, (req, res) => {
+app.get('/api/whatsapp/status', requireAdminAuth, async (req, res) => {
+  await whatsappService.isAutoNotifyEnabled().catch(() => {});
   res.json(whatsappService.getStatus());
 });
 
@@ -1431,6 +1456,8 @@ app.post('/api/whatsapp/restart', requireAdminAuth, async (req, res) => {
       whatsappService.reconnectTimer = null;
     }
     whatsappService.isInitializing = false;
+    whatsappService.currentQR = null;
+    whatsappService.lastError = null;
     whatsappService.replacedRetries = 0;
     whatsappService.disconnectRetries = 0;
     await whatsappService.init();
@@ -1481,8 +1508,8 @@ app.post('/api/whatsapp/test', requireAdminAuth, async (req, res) => {
   }
 });
 
-app.post('/api/whatsapp/auto-notify', requireAdminAuth, (req, res) => {
-  const enabled = whatsappService.setAutoNotify(req.body.enabled);
+app.post('/api/whatsapp/auto-notify', requireAdminAuth, async (req, res) => {
+  const enabled = await whatsappService.setAutoNotify(req.body.enabled);
   res.json({ success: true, autoNotify: enabled });
 });
 

@@ -22,9 +22,10 @@ class WhatsAppService {
     this.authManager = null;
     this.isProcessingQueue = false;
     this.hasPendingQueueRun = false;
-    this.isRender = Boolean(process.env.RENDER || process.env.IS_RENDER || process.env.RENDER_SERVICE_ID);
-    this.sessionId = process.env.WA_SESSION_ID || 'choco_default';
+    this.isRender = Boolean(process.env.RENDER || process.env.IS_RENDER || process.env.RENDER_SERVICE_ID || process.env.NODE_ENV === 'production');
+    this.sessionId = process.env.WA_SESSION_ID || (this.isRender ? 'choco_default' : 'choco_local');
     this.replacedRetries = 0;
+    this.disconnectRetries = 0;
     this.lastError = null;
   }
 
@@ -33,10 +34,32 @@ class WhatsAppService {
     this.ensureMessagesTable().catch(err => {
       console.warn('[WhatsApp Queue] Collection verification warning:', err.message);
     });
+    this.isAutoNotifyEnabled().catch(() => {});
   }
 
-  setAutoNotify(enabled) {
+  async isAutoNotifyEnabled() {
+    if (!this.db) return this.autoNotifyEnabled;
+    try {
+      const snap = await this.db.collection(SETTINGS_COLLECTION).doc('1').get();
+      if (snap.exists && snap.data()?.wa_auto_notify !== undefined) {
+        this.autoNotifyEnabled = Boolean(snap.data().wa_auto_notify);
+      }
+    } catch (_) {}
+    return this.autoNotifyEnabled;
+  }
+
+  async setAutoNotify(enabled) {
     this.autoNotifyEnabled = Boolean(enabled);
+    if (this.db) {
+      try {
+        await this.db.collection(SETTINGS_COLLECTION).doc('1').set({
+          wa_auto_notify: this.autoNotifyEnabled,
+          updated_at: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('[WhatsApp] Could not persist wa_auto_notify:', err.message);
+      }
+    }
     return this.autoNotifyEnabled;
   }
 
@@ -74,6 +97,11 @@ class WhatsAppService {
     if (this.isInitializing) return;
     this.isInitializing = true;
 
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
     try {
       if (!fs.existsSync(AUTH_FOLDER)) {
         fs.mkdirSync(AUTH_FOLDER, { recursive: true });
@@ -82,15 +110,21 @@ class WhatsAppService {
       if (this.sock) {
         try {
           this.sock.ev.removeAllListeners();
+          if (this.sock.ws && typeof this.sock.ws.close === 'function') {
+            this.sock.ws.close();
+          }
           this.sock.end(new Error('Re-initializing WhatsApp client'));
         } catch (_) {}
         this.sock = null;
+        await new Promise(resolve => setTimeout(resolve, 600));
       }
 
       let state, saveCreds;
       if (this.db) {
         console.log(`[WhatsApp] 🔐 Using persistent Firebase Firestore session store (${this.sessionId}).`);
-        const auth = await useFirestoreAuthState(this.db, this.sessionId, AUTH_FOLDER);
+        // Only migrate local auth folder on production default session; keep local dev session strictly isolated
+        const migrateFolder = this.sessionId === 'choco_default' ? AUTH_FOLDER : null;
+        const auth = await useFirestoreAuthState(this.db, this.sessionId, migrateFolder);
         this.authManager = auth;
         state = auth.state;
         saveCreds = auth.saveCreds;
@@ -118,10 +152,12 @@ class WhatsAppService {
         auth: state,
         printQRInTerminal: false,
         logger: pino({ level: 'silent' }),
-        browser: Browsers.macOS('Chrome'),
+        browser: this.isRender ? Browsers.macOS('Chrome') : ['SnackzTin Local', 'Chrome', '1.0.0'],
         syncFullHistory: false,
-        markOnlineOnConnect: true,
-        keepAliveIntervalMs: 25000,
+        markOnlineOnConnect: false,
+        emitOwnEvents: false,
+        keepAliveIntervalMs: 20000,
+        retryRequestDelayMs: 500,
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 60000
       });
@@ -134,7 +170,7 @@ class WhatsAppService {
         if (qr) {
           try {
             this.currentQR = await qrcode.toDataURL(qr);
-            console.log('[WhatsApp] 📱 New QR code generated. Scan in Admin Portal.');
+            console.log(`[WhatsApp] 📱 New QR code generated for session '${this.sessionId}'. Scan in Admin Portal.`);
           } catch (err) {
             console.error('[WhatsApp] QR generation error:', err);
           }
@@ -146,13 +182,16 @@ class WhatsAppService {
           const statusCode = lastDisconnect?.error?.output?.statusCode;
           this.lastError = lastDisconnect?.error?.message ? `${lastDisconnect.error.message} (${statusCode || 'unknown'})` : null;
           const isLoggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+          const isRestartRequired = statusCode === DisconnectReason.restartRequired || statusCode === 515;
           const isReplaced = statusCode === DisconnectReason.connectionReplaced || statusCode === 440;
           const shouldReconnect = !isLoggedOut;
 
-          console.log(`[WhatsApp] 🔌 Connection closed (code: ${statusCode}). Reconnect: ${shouldReconnect}, Replaced: ${isReplaced}`);
+          console.log(`[WhatsApp] 🔌 Connection closed (session: ${this.sessionId}, code: ${statusCode}). Reconnect: ${shouldReconnect}, Replaced: ${isReplaced}`);
 
           if (isLoggedOut) {
             this.currentQR = null;
+            this.replacedRetries = 0;
+            this.disconnectRetries = 0;
             if (this.authManager && typeof this.authManager.clearSession === 'function') {
               await this.authManager.clearSession().catch(e => console.warn('Clear session err:', e.message));
             }
@@ -163,20 +202,24 @@ class WhatsAppService {
             return;
           }
 
-          if (isReplaced) {
-            if (!this.isRender) {
-              console.warn('[WhatsApp] ⚠️ Session replaced (440) on local dev; standing down so production retains connection.');
+          if (isRestartRequired) {
+            // Baileys throws 515 stream:error right after QR pairing to switch into authenticated socket — reconnect immediately
+            this.replacedRetries = 0;
+            this.disconnectRetries = 0;
+            if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
-              return;
-            }
+              this.init();
+            }, 500);
+          } else if (isReplaced) {
             this.replacedRetries = (this.replacedRetries || 0) + 1;
             if (this.replacedRetries > 3) {
-              console.warn('[WhatsApp] ⚠️ Replaced retry limit (3) reached on Render. Re-link via Admin Portal if needed.');
+              console.warn(`[WhatsApp] ⚠️ Replaced retry limit (3) reached for '${this.sessionId}'. Use Refresh QR in Admin Portal if needed.`);
               this.isInitializing = false;
               return;
             }
             const backoffMs = 15000 * this.replacedRetries;
-            console.warn(`[WhatsApp] ⚠️ Session replaced (code: 440). Backing off ${backoffMs / 1000}s.`);
+            console.warn(`[WhatsApp] ⚠️ Session replaced (code: 440) on '${this.sessionId}'. Backing off ${backoffMs / 1000}s.`);
             if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
             this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
@@ -184,11 +227,13 @@ class WhatsAppService {
             }, backoffMs);
           } else if (shouldReconnect) {
             this.replacedRetries = 0;
+            this.disconnectRetries = (this.disconnectRetries || 0) + 1;
+            const backoffMs = Math.min(30000, 5000 * Math.pow(2, Math.min(this.disconnectRetries - 1, 3)));
             if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
             this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
               this.init();
-            }, 6000);
+            }, backoffMs);
           } else {
             this.isInitializing = false;
           }
@@ -196,10 +241,11 @@ class WhatsAppService {
           this.isConnected = true;
           this.currentQR = null;
           this.replacedRetries = 0;
+          this.disconnectRetries = 0;
           this.lastError = null;
           const userJid = this.sock?.user?.id || '';
           this.connectedPhone = userJid.split(':')[0] || userJid.split('@')[0] || 'Connected';
-          console.log(`[WhatsApp] 🚀 WhatsApp Connected successfully! Phone: ${this.connectedPhone}`);
+          console.log(`[WhatsApp] 🚀 WhatsApp Connected successfully (${this.sessionId})! Phone: ${this.connectedPhone}`);
           this.isInitializing = false;
 
           this.processQueue().catch(err => {
@@ -218,17 +264,21 @@ class WhatsAppService {
       connected: this.isConnected,
       phone: this.connectedPhone,
       qr: this.currentQR,
-      autoNotify: this.autoNotifyEnabled
+      autoNotify: this.autoNotifyEnabled,
+      sessionId: this.sessionId,
+      environment: this.isRender ? 'production' : 'local',
+      lastError: this.lastError
     };
   }
 
   formatPhone(raw) {
     if (!raw) return null;
     const str = String(raw).trim();
-    if (str.endsWith('@g.us') || str.endsWith('@newsletter') || str.endsWith('@s.whatsapp.net') || str.endsWith('@lid')) {
+    if (str.endsWith('@g.us') || str.endsWith('@newsletter') || str.endsWith('@lid')) {
       return str;
     }
-    let digits = str.replace(/[^0-9]/g, '');
+    const rawDigitsSource = str.endsWith('@s.whatsapp.net') ? str.slice(0, -'@s.whatsapp.net'.length) : str;
+    let digits = rawDigitsSource.replace(/[^0-9]/g, '');
     if (!digits) return null;
     // Strip leading zeros (e.g., 08078864233 -> 8078864233; 0091... -> 91...)
     if (digits.startsWith('00')) digits = digits.slice(2);
@@ -431,23 +481,28 @@ class WhatsAppService {
       return false;
     }
     try {
+      const sendWithTimeout = (payload) => Promise.race([
+        this.sock.sendMessage(jid, payload),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('WhatsApp sendMessage timed out after 25s')), 25000))
+      ]);
+
       if (media && media.mediaBase64) {
         const buf = Buffer.from(media.mediaBase64, 'base64');
         if (media.mediaType === 'document') {
-          await this.sock.sendMessage(jid, {
+          await sendWithTimeout({
             document: buf,
             mimetype: 'image/png',
             fileName: media.filename || 'payment-qr.png',
             caption: message
           });
         } else {
-          await this.sock.sendMessage(jid, {
+          await sendWithTimeout({
             image: buf,
             caption: message
           });
         }
       } else {
-        await this.sock.sendMessage(jid, { text: message });
+        await sendWithTimeout({ text: message });
       }
       console.log(`[WhatsApp] ✉️ Message delivered to ${jid}`);
       return true;
@@ -481,7 +536,8 @@ class WhatsAppService {
   }
 
   async notifyOrderPlaced(order, options = {}) {
-    if (!this.autoNotifyEnabled && !options.force) {
+    const autoEnabled = await this.isAutoNotifyEnabled();
+    if (!autoEnabled && !options.force) {
       return { skipped: true, reason: 'auto_notify_disabled' };
     }
     const settings = await this.getStoreSettingsFromDB();
@@ -540,7 +596,8 @@ Please check the Admin Portal to manage and dispatch this order.`;
   }
 
   async notifyOrderStatus(order, newStatus, customNote = '', options = {}) {
-    if (!this.autoNotifyEnabled && !options.force) {
+    const autoEnabled = await this.isAutoNotifyEnabled();
+    if (!autoEnabled && !options.force) {
       return { skipped: true, reason: 'auto_notify_disabled' };
     }
     const settings = await this.getStoreSettingsFromDB();
@@ -758,21 +815,33 @@ Thank you for shopping with *${brand}*!`;
 
   async disconnect() {
     try {
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
       if (this.sock) {
+        this.sock.ev.removeAllListeners();
         await this.sock.logout().catch(() => {});
+        if (this.sock.ws && typeof this.sock.ws.close === 'function') {
+          try { this.sock.ws.close(); } catch (_) {}
+        }
         this.sock.end();
         this.sock = null;
       }
       this.isConnected = false;
+      this.isInitializing = false;
       this.currentQR = null;
       this.connectedPhone = null;
+      this.lastError = null;
+      this.replacedRetries = 0;
+      this.disconnectRetries = 0;
       if (this.authManager && typeof this.authManager.clearSession === 'function') {
         await this.authManager.clearSession().catch(() => {});
       }
       if (fs.existsSync(AUTH_FOLDER)) {
         fs.rmSync(AUTH_FOLDER, { recursive: true, force: true });
       }
-      console.log('[WhatsApp] Disconnected & session cleared.');
+      console.log(`[WhatsApp] Disconnected & session '${this.sessionId}' cleared.`);
     } catch (err) {
       console.error('[WhatsApp] Disconnect error:', err);
     }

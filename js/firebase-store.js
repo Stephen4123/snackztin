@@ -450,12 +450,27 @@
       whatsapp_channel_url: r.whatsapp_channel_url || '',
       whatsappChannelJid: r.whatsapp_channel_jid || '',
       whatsapp_channel_jid: r.whatsapp_channel_jid || '',
+      waAutoNotify: r.wa_auto_notify !== false,
+      wa_auto_notify: r.wa_auto_notify !== false,
       googleDriveScriptUrl: gdriveUrl,
       google_drive_script_url: gdriveUrl,
       updatedAt: r.updated_at || null
     };
     cachedSettings = formatted;
     return formatted;
+  }
+
+  async function getPersistedAutoNotify() {
+    if (cachedSettings && cachedSettings.waAutoNotify !== undefined) {
+      return Boolean(cachedSettings.waAutoNotify);
+    }
+    try {
+      const snap = await restGetDoc(COLS.SETTINGS, '1');
+      if (snap) formatSettingsResponse(snap);
+      return snap ? snap.wa_auto_notify !== false : true;
+    } catch (_) {
+      return true;
+    }
   }
 
   function isLocalExpressServer() {
@@ -579,6 +594,7 @@
           upi_id: body.upiId !== undefined ? String(body.upiId).trim() : (body.upi_id !== undefined ? String(body.upi_id).trim() : (existing.upi_id || '')),
           whatsapp_channel_url: body.whatsappChannelUrl !== undefined ? String(body.whatsappChannelUrl).trim() : (existing.whatsapp_channel_url || ''),
           whatsapp_channel_jid: body.whatsappChannelJid !== undefined ? String(body.whatsappChannelJid).trim() : (existing.whatsapp_channel_jid || ''),
+          wa_auto_notify: body.waAutoNotify !== undefined ? Boolean(body.waAutoNotify) : (body.wa_auto_notify !== undefined ? Boolean(body.wa_auto_notify) : (existing.wa_auto_notify !== false)),
           google_drive_script_url: gdriveUrl,
           updated_at: now
         };
@@ -593,8 +609,9 @@
       // 2. AUTHENTICATION (Try Express backend JWT first locally or on Render; fall back cleanly to Firestore REST if offline/500/HTML)
       if (path === '/api/auth/login' || path === '/api/auth/me' || path === '/api/auth/logout') {
         try {
+          const timeoutMs = path === '/api/auth/login' && !isLocalExpressServer() ? 15000 : 4500;
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4500);
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
           const backendRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), {
             ...options,
             signal: controller.signal
@@ -1013,7 +1030,7 @@
             'Content-Type': 'application/json',
             ...(getActiveToken(options.headers) ? { Authorization: `Bearer ${getActiveToken(options.headers)}` } : {})
           },
-          body: JSON.stringify({ status: 'Pending' })
+          body: JSON.stringify({ event: 'order_placed', status: 'Pending' })
         }).catch(() => {});
 
         return makeResponse({ success: true, message: 'Order created successfully', order: createdOrder }, 201);
@@ -1114,7 +1131,7 @@
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${getActiveToken(options.headers)}`
               },
-              body: JSON.stringify({ status, note: note || '' })
+              body: JSON.stringify({ event: 'status_update', status, note: note || '' })
             }).catch(() => {});
           }
 
@@ -1457,21 +1474,85 @@
         }
       }
 
-      // 8. WHATSAPP ENDPOINTS (Route cleanly to Express backend locally OR on Render production)
-      if (path.startsWith('/api/whatsapp')) {
+      // 8. WHATSAPP ENDPOINTS (Persist Auto-Notify in Firestore + route live socket ops to Express/Render)
+      if (path === '/api/whatsapp/auto-notify' && method === 'POST') {
+        const auth = await requireAuthUser(options.headers, true);
+        if (auth.error) return auth.error;
+        const enabled = body.enabled !== false;
         try {
-          const waRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
+          await restPatchDoc(COLS.SETTINGS, '1', {
+            wa_auto_notify: enabled,
+            updated_at: new Date().toISOString()
+          });
+        } catch (_) {
+          const existingSettings = (await restGetDoc(COLS.SETTINGS, '1').catch(() => null)) || { id: 1 };
+          await restSetDoc(COLS.SETTINGS, '1', {
+            ...existingSettings,
+            id: 1,
+            wa_auto_notify: enabled,
+            updated_at: new Date().toISOString()
+          });
+        }
+        if (cachedSettings) {
+          cachedSettings.waAutoNotify = enabled;
+          cachedSettings.wa_auto_notify = enabled;
+        }
+        // Best-effort sync to live Express WhatsApp worker (local or Render)
+        try {
+          const syncHeaders = new Headers(options.headers || {});
+          if (!syncHeaders.has('Content-Type')) syncHeaders.set('Content-Type', 'application/json');
+          fetch(getExpressBackendUrl('/api/whatsapp/auto-notify'), {
+            method: 'POST',
+            headers: syncHeaders,
+            credentials: 'include',
+            signal: AbortSignal.timeout(8000),
+            body: JSON.stringify({ enabled })
+          }).catch(() => {});
+        } catch (_) {}
+        return makeResponse({ success: true, autoNotify: enabled });
+      }
+
+      if (path.startsWith('/api/whatsapp')) {
+        const savedAutoNotify = await getPersistedAutoNotify();
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 18000);
+          const waRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), {
+            ...options,
+            signal: controller.signal
+          });
+          clearTimeout(timer);
           if (!isJsonResponse(waRes) || waRes.status >= 500) {
             throw new Error(`WhatsApp backend unavailable (${waRes.status})`);
           }
-          if (waRes.status === 401 && path === '/api/whatsapp/status') {
+          if (waRes.status === 401) {
+            if (path === '/api/whatsapp/status') {
+              return makeResponse({
+                connected: false,
+                phone: null,
+                qr: null,
+                autoNotify: savedAutoNotify,
+                authRequired: true,
+                error: 'Session token expired for live WhatsApp backend. Please sign out and sign back in.'
+              }, 200);
+            }
+            if (path === '/api/whatsapp/queue') {
+              const qDocs = await restGetCollection(COLS.MESSAGES).catch(() => []);
+              const unsent = qDocs.filter(m => !m.sent);
+              return makeResponse({ unsentCount: unsent.length, items: unsent });
+            }
+            // Return 403 instead of 401 so adminFetch displays an error toast without kicking Admin out
             return makeResponse({
-              connected: false,
-              phone: null,
-              qr: null,
-              autoNotify: false,
+              success: false,
               authRequired: true,
-              error: 'Session token expired for live WhatsApp backend. Please sign out and sign back in.'
+              error: 'Live WhatsApp backend requires a fresh Admin sign-in. Click "Sign Out & Refresh Session" in the WhatsApp card.'
+            }, 403);
+          }
+          if (path === '/api/whatsapp/status' && waRes.ok) {
+            const waJson = await waRes.json().catch(() => ({}));
+            return makeResponse({
+              ...waJson,
+              autoNotify: waJson.autoNotify !== undefined ? waJson.autoNotify : savedAutoNotify
             }, 200);
           }
           return waRes;
@@ -1481,14 +1562,21 @@
             const unsent = qDocs.filter(m => !m.sent);
             return makeResponse({ unsentCount: unsent.length, items: unsent });
           }
+          if (path === '/api/whatsapp/status') {
+            return makeResponse({
+              connected: false,
+              phone: null,
+              qr: null,
+              autoNotify: savedAutoNotify,
+              backendWaking: true,
+              error: waErr.message || 'Connecting to WhatsApp backend server...'
+            }, 200);
+          }
           return makeResponse({
-            connected: false,
-            phone: null,
-            qr: null,
-            autoNotify: false,
+            success: false,
             backendWaking: true,
-            error: waErr.message || 'Connecting to WhatsApp backend server...'
-          }, 200);
+            error: 'WhatsApp server is waking up or unavailable. Please wait a few seconds and retry.'
+          }, 503);
         }
       }
     } catch (err) {
