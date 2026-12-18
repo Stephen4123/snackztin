@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     html, body {
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -368,8 +368,8 @@
     <!-- FULL-WIDTH WORKSPACE WITH FIXED LUXURY BURGUNDY SIDEBAR -->
     <div class="flex-1 flex flex-col md:flex-row w-full min-h-screen">
 
-      <!-- DESKTOP SIDEBAR NAVIGATION -->
-      <aside id="admin-desktop-sidebar" class="hidden md:flex md:flex-col md:w-56 lg:w-60 shrink-0 luxury-sidebar text-white sticky top-0 h-screen z-30">
+      <!-- DESKTOP SIDEBAR NAVIGATION (Fixed to Viewport) -->
+      <aside id="admin-desktop-sidebar" class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 md:w-56 lg:w-60 shrink-0 luxury-sidebar text-white z-30">
         <div class="px-4 py-4 border-b border-white/10 flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-white border-2 border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
             <img id="admin-sidebar-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.classList.add('hidden'); document.getElementById('admin-sidebar-logo-emoji').classList.remove('hidden');">
@@ -428,7 +428,7 @@
       </aside>
 
       <!-- RIGHT MAIN WORKSPACE -->
-      <div class="flex-1 min-w-0 flex flex-col">
+      <div id="admin-workspace" class="flex-1 min-w-0 flex flex-col md:pl-56 lg:pl-60">
 
         <!-- DESKTOP TOP BREADCRUMB BAR -->
         <div class="hidden md:flex items-center justify-between px-5 lg:px-6 h-12 border-b border-[#f4dce3] bg-white/80 backdrop-blur-xs sticky top-0 z-20">
