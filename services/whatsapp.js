@@ -1,11 +1,13 @@
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
-const { usePostgreAuthState } = require('./baileys-pg-auth');
+const { useFirestoreAuthState } = require('./baileys-firestore-auth');
 const pino = require('pino');
 const qrcode = require('qrcode');
 const path = require('path');
 const fs = require('fs');
 
 const AUTH_FOLDER = path.join(__dirname, '..', 'auth_info_baileys');
+const MESSAGES_COLLECTION = 'choco_messages';
+const SETTINGS_COLLECTION = 'choco_store_settings';
 
 class WhatsAppService {
   constructor() {
@@ -16,50 +18,50 @@ class WhatsAppService {
     this.autoNotifyEnabled = true;
     this.isInitializing = false;
     this.reconnectTimer = null;
-    this.pool = null;
+    this.db = null;
     this.authManager = null;
     this.isProcessingQueue = false;
   }
 
-  setPool(pool) {
-    this.pool = pool;
+  setDb(db) {
+    this.db = db;
     this.ensureMessagesTable().catch(err => {
-      console.warn('[WhatsApp Queue] Table verification warning:', err.message);
+      console.warn('[WhatsApp Queue] Collection verification warning:', err.message);
     });
   }
 
+  setAutoNotify(enabled) {
+    this.autoNotifyEnabled = Boolean(enabled);
+    return this.autoNotifyEnabled;
+  }
+
   async ensureMessagesTable() {
-    if (!this.pool) return;
-    try {
-      const sql = `
-        CREATE TABLE IF NOT EXISTS messages (
-          id SERIAL PRIMARY KEY,
-          recipient VARCHAR(255) NOT NULL,
-          message_body TEXT NOT NULL,
-          message_type VARCHAR(100) DEFAULT 'general',
-          sent BOOLEAN DEFAULT false,
-          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-        );
-        CREATE INDEX IF NOT EXISTS idx_messages_sent_created ON messages (sent, created_at ASC);
-      `;
-      await this.pool.query(sql);
-      console.log('[WhatsApp Queue] 📋 `messages` table verified in database.');
-    } catch (err) {
-      console.error('[WhatsApp Queue] Error ensuring `messages` table:', err.message);
-    }
+    if (!this.db) return;
+    console.log('[WhatsApp Queue] 📋 `choco_messages` Firestore collection ready.');
   }
 
   async getStoreSettingsFromDB() {
-    if (!this.pool) return { brand_name: 'SnackzTin' };
+    const defaults = { brand_name: 'SnackzTin', upi_id: '', whatsapp_number: '' };
+    if (!this.db) return defaults;
     try {
-      const res = await this.pool.query(
-        'SELECT brand_name, whatsapp_number, contact_email, contact_phone, min_free_shipping FROM choco_store_settings WHERE id = 1 LIMIT 1'
-      );
-      return res.rows[0] || { brand_name: 'SnackzTin' };
+      const snap = await this.db.collection(SETTINGS_COLLECTION).doc('1').get();
+      if (!snap.exists) return defaults;
+      const d = snap.data() || {};
+      return {
+        ...defaults,
+        ...d,
+        brand_name: d.brand_name || d.brandName || 'SnackzTin',
+        upi_id: d.upi_id || d.upiId || '',
+        whatsapp_number: d.whatsapp_number || d.whatsappNumber || ''
+      };
     } catch (err) {
       console.warn('[WhatsApp] Could not fetch store_settings:', err.message);
-      return { brand_name: 'SnackzTin' };
+      return defaults;
     }
+  }
+
+  getBaseUrl() {
+    return process.env.STORE_URL || process.env.SITE_URL || process.env.APP_URL || process.env.BASE_URL || 'https://snackztin.web.app';
   }
 
   async init() {
@@ -81,9 +83,9 @@ class WhatsAppService {
       }
 
       let state, saveCreds;
-      if (this.pool) {
-        console.log('[WhatsApp] 🔐 Using persistent PostgreSQL session store.');
-        const auth = await usePostgreAuthState(this.pool, 'choco_default', AUTH_FOLDER);
+      if (this.db) {
+        console.log('[WhatsApp] 🔐 Using persistent Firebase Firestore session store.');
+        const auth = await useFirestoreAuthState(this.db, 'choco_default', AUTH_FOLDER);
         this.authManager = auth;
         state = auth.state;
         saveCreds = auth.saveCreds;
@@ -98,7 +100,7 @@ class WhatsAppService {
         auth: state,
         printQRInTerminal: false,
         logger: pino({ level: 'silent' }),
-        browser: ["SnackzTin Admin", "Chrome", "1.0.0"],
+        browser: ['SnackzTin Admin', 'Chrome', '1.0.0'],
         syncFullHistory: false,
         markOnlineOnConnect: true,
         keepAliveIntervalMs: 25000,
@@ -143,7 +145,7 @@ class WhatsAppService {
           }
 
           if (isReplaced) {
-            console.warn('[WhatsApp] ⚠️ Session was replaced by another connection or browser instance (code: 440). Backing off reconnect for 30s to prevent flapping.');
+            console.warn('[WhatsApp] ⚠️ Session replaced by another connection (code: 440). Backing off 30s.');
             if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
             this.reconnectTimer = setTimeout(() => {
               this.isInitializing = false;
@@ -166,7 +168,6 @@ class WhatsAppService {
           console.log(`[WhatsApp] 🚀 WhatsApp Connected successfully! Phone: ${this.connectedPhone}`);
           this.isInitializing = false;
 
-          // Auto-trigger queue processor on connection/reconnection
           this.processQueue().catch(err => {
             console.warn('[WhatsApp Queue] Startup/Reconnect processQueue err:', err.message);
           });
@@ -189,18 +190,82 @@ class WhatsAppService {
 
   formatPhone(raw) {
     if (!raw) return null;
-    let digits = String(raw).replace(/[^0-9]/g, '');
-    if (digits.length === 10) digits = '91' + digits; // Default India prefix
-    if (!digits.endsWith('@s.whatsapp.net')) digits = digits + '@s.whatsapp.net';
-    return digits;
+    const str = String(raw).trim();
+    if (str.endsWith('@g.us') || str.endsWith('@newsletter') || str.endsWith('@s.whatsapp.net') || str.endsWith('@lid')) {
+      return str;
+    }
+    let digits = str.replace(/[^0-9]/g, '');
+    if (!digits) return null;
+    if (digits.length === 10) digits = '91' + digits;
+    return digits + '@s.whatsapp.net';
   }
 
   /**
-   * Enqueue a WhatsApp message into the `messages` table.
-   * If WhatsApp is connected, triggers the FIFO processor immediately.
-   * If disconnected, message is safely retained for future retry.
+   * Build UPI Payment link, Pay Page URL, and PNG QR Code Buffer
    */
-  async enqueueMessage(recipient, messageBody, messageType = 'general') {
+  async buildUpiPaymentDetails(order, settings = null, customAmount = null) {
+    const activeSettings = settings || (await this.getStoreSettingsFromDB());
+    const upiId = String(activeSettings.upi_id || '').trim();
+    const brand = String(activeSettings.brand_name || 'SnackzTin').trim();
+    const baseUrl = this.getBaseUrl();
+    const ordNum = order.order_number || order.orderNumber || order.id || 'ORDER';
+
+    const totalAmount = Math.max(0, parseFloat(order.total_amount ?? order.totalAmount ?? 0) || 0);
+    const payStatus = String(order.payment_status || order.paymentStatus || 'Pending').toLowerCase();
+    const isPaid = payStatus === 'paid' || payStatus === 'verified';
+    let paidAmount = Math.max(0, parseFloat(order.paid_amount ?? order.paidAmount ?? 0) || 0);
+    if (isPaid && paidAmount <= 0) paidAmount = totalAmount;
+    paidAmount = Math.min(totalAmount, paidAmount);
+    const remainingAmount = isPaid ? 0 : Math.max(0, +(totalAmount - paidAmount).toFixed(2));
+    const targetAmount = customAmount != null ? Math.max(0, parseFloat(customAmount) || 0) : remainingAmount;
+    const fixedAmount = targetAmount.toFixed(2);
+
+    const payPageUrl = `${baseUrl}/pay?orderId=${encodeURIComponent(ordNum)}${customAmount ? `&amount=${fixedAmount}` : ''}`;
+
+    if (!upiId) {
+      return {
+        upiId: '',
+        upiUrl: '',
+        payPageUrl,
+        qrBuffer: null,
+        qrBase64: null,
+        totalAmount,
+        paidAmount,
+        remainingAmount,
+        targetAmount,
+        isPaid
+      };
+    }
+
+    const encodedPa = encodeURIComponent(upiId);
+    const encodedPn = encodeURIComponent(brand);
+    const encodedTn = encodeURIComponent(`Order #${ordNum}`);
+    const upiUrl = `upi://pay?pa=${encodedPa}&pn=${encodedPn}&am=${fixedAmount}&cu=INR&tn=${encodedTn}`;
+    const qrBuffer = await qrcode.toBuffer(upiUrl, {
+      type: 'png',
+      width: 420,
+      margin: 2,
+      color: { dark: '#330d1a', light: '#ffffff' }
+    });
+
+    return {
+      upiId,
+      upiUrl,
+      payPageUrl,
+      qrBuffer,
+      qrBase64: qrBuffer.toString('base64'),
+      totalAmount,
+      paidAmount,
+      remainingAmount,
+      targetAmount,
+      isPaid
+    };
+  }
+
+  /**
+   * Enqueue a text or PNG-image WhatsApp message into `choco_messages` Firestore collection.
+   */
+  async enqueueMessage(recipient, messageBody, messageType = 'general', extra = {}) {
     if (!recipient || !messageBody) {
       console.warn('[WhatsApp Queue] Missing recipient or messageBody');
       return { success: false, error: 'Recipient and message body required' };
@@ -208,97 +273,66 @@ class WhatsAppService {
 
     try {
       let messageId = null;
-      if (this.pool) {
-        const res = await this.pool.query(
-          `INSERT INTO messages (recipient, message_body, message_type, sent, created_at)
-           VALUES ($1, $2, $3, false, NOW())
-           RETURNING id, recipient, created_at`,
-          [String(recipient).trim(), String(messageBody).trim(), String(messageType).trim()]
-        );
-        messageId = res.rows[0]?.id;
+      if (this.db) {
+        const docPayload = {
+          recipient: String(recipient).trim(),
+          message_body: String(messageBody).trim(),
+          message_type: String(messageType).trim(),
+          sent: false,
+          created_at: new Date().toISOString()
+        };
+        if (extra.mediaBase64) docPayload.media_base64 = extra.mediaBase64;
+        if (extra.mediaType) docPayload.media_type = extra.mediaType;
+        if (extra.filename) docPayload.filename = extra.filename;
+
+        const docRef = await this.db.collection(MESSAGES_COLLECTION).add(docPayload);
+        messageId = docRef.id;
         console.log(`[WhatsApp Queue] 📥 Message #${messageId} queued for ${recipient} [Type: ${messageType}]. Connected: ${this.isConnected}`);
-      } else {
-        console.warn('[WhatsApp Queue] No database pool available to queue message.');
       }
 
-      // Check WhatsApp connection state
       if (this.isConnected && this.sock) {
-        // Trigger queue processor immediately without awaiting to keep app flow responsive
         this.processQueue().catch(err => {
           console.warn('[WhatsApp Queue] processQueue trigger err:', err.message);
         });
-      } else {
-        console.log(`[WhatsApp Queue] 💤 WhatsApp is currently disconnected. Message #${messageId || 'pending'} stored safely in DB for retry upon reconnect.`);
       }
 
       return { success: true, queued: true, messageId, connected: this.isConnected };
     } catch (err) {
       console.error('[WhatsApp Queue] ⚠️ Error enqueueing message:', err.message);
-      // Return safe failure response so the main application flow is never disrupted
       return { success: false, queued: false, error: err.message };
     }
   }
 
-  /**
-   * Background Queue Processor (Sequential FIFO Sending).
-   * Fetches records from `messages` where sent = false ORDER BY created_at ASC.
-   * Sends each message with a safe delay (1.5s) to avoid rate-limiting.
-   * Marks sent = true and immediately auto-cleans sent rows.
-   * If sending fails mid-way, stops the loop and awaits reconnection.
-   */
   async processQueue() {
-    if (this.isProcessingQueue) {
-      console.log('[WhatsApp Queue] Processor already active. Skipping duplicate run.');
-      return;
-    }
-    if (!this.isConnected || !this.sock) {
-      console.log('[WhatsApp Queue] WhatsApp client not connected. Queue processor awaiting connection.');
-      return;
-    }
-    if (!this.pool) {
-      console.warn('[WhatsApp Queue] Database pool missing, cannot process queue.');
-      return;
-    }
+    if (this.isProcessingQueue) return;
+    if (!this.isConnected || !this.sock || !this.db) return;
 
     this.isProcessingQueue = true;
-    console.log('[WhatsApp Queue] ⚙️ Processing queued messages sequentially (FIFO)...');
-
     try {
       while (this.isConnected && this.sock) {
-        // Fetch the oldest unsent message (FIFO)
-        const fetchRes = await this.pool.query(
-          `SELECT id, recipient, message_body, message_type, created_at
-           FROM messages
-           WHERE sent = false
-           ORDER BY created_at ASC
-           LIMIT 1`
-        );
+        const snap = await this.db.collection(MESSAGES_COLLECTION)
+          .where('sent', '==', false)
+          .get();
 
-        if (!fetchRes.rows || fetchRes.rows.length === 0) {
-          console.log('[WhatsApp Queue] 🏁 No more unsent messages. Queue processing complete.');
-          break;
-        }
+        if (snap.empty) break;
 
-        const msg = fetchRes.rows[0];
-        console.log(`[WhatsApp Queue] 📤 Dispatching message #${msg.id} to ${msg.recipient}...`);
+        const pending = snap.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
 
-        const sentSuccess = await this.dispatchRawMessage(msg.recipient, msg.message_body);
+        const msg = pending[0];
+        const sentSuccess = await this.dispatchRawMessage(msg.recipient, msg.message_body, {
+          mediaBase64: msg.media_base64,
+          mediaType: msg.media_type,
+          filename: msg.filename
+        });
 
         if (sentSuccess) {
-          // 1. Mark sent = true
-          await this.pool.query('UPDATE messages SET sent = true WHERE id = $1', [msg.id]);
-          console.log(`[WhatsApp Queue] ✅ Message #${msg.id} successfully sent and marked sent = true.`);
-
-          // 2. Immediately delete records where sent = true to keep DB lightweight and clean
-          await this.pool.query('DELETE FROM messages WHERE sent = true');
-          console.log(`[WhatsApp Queue] 🧹 Auto-cleaned sent message records from DB.`);
-
-          // 3. Safe 1.5s delay between sequential messages to avoid rate-limiting/spam flags
+          await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).update({ sent: true });
+          await this.db.collection(MESSAGES_COLLECTION).doc(msg.id).delete();
           await new Promise(resolve => setTimeout(resolve, 1500));
         } else {
-          // Sending failed (e.g. connection lost or socket error)
-          console.warn(`[WhatsApp Queue] ⛔ Delivery failed for message #${msg.id}. Halting queue loop. Message retained for reconnection.`);
-          // Do not delete, keep sent = false, break loop to wait for reconnection
+          console.warn(`[WhatsApp Queue] ⛔ Delivery halted at message #${msg.id}`);
           break;
         }
       }
@@ -309,22 +343,33 @@ class WhatsAppService {
     }
   }
 
-  /**
-   * Low-level socket dispatch method
-   */
-  async dispatchRawMessage(toPhone, message) {
-    if (!this.sock || !this.isConnected) {
-      console.warn('[WhatsApp] Cannot dispatch: socket not connected.');
-      return false;
-    }
+  async dispatchRawMessage(toPhone, message, media = {}) {
+    if (!this.sock || !this.isConnected) return false;
     const jid = this.formatPhone(toPhone);
     if (!jid) {
-      console.warn('[WhatsApp] Cannot dispatch: Invalid phone number:', toPhone);
+      console.warn('[WhatsApp] Invalid phone/JID:', toPhone);
       return false;
     }
     try {
-      await this.sock.sendMessage(jid, { text: message });
-      console.log(`[WhatsApp] ✉️ Direct message delivered to ${jid}`);
+      if (media && media.mediaBase64) {
+        const buf = Buffer.from(media.mediaBase64, 'base64');
+        if (media.mediaType === 'document') {
+          await this.sock.sendMessage(jid, {
+            document: buf,
+            mimetype: 'image/png',
+            fileName: media.filename || 'payment-qr.png',
+            caption: message
+          });
+        } else {
+          await this.sock.sendMessage(jid, {
+            image: buf,
+            caption: message
+          });
+        }
+      } else {
+        await this.sock.sendMessage(jid, { text: message });
+      }
+      console.log(`[WhatsApp] ✉️ Message delivered to ${jid}`);
       return true;
     } catch (err) {
       console.error(`[WhatsApp] Failed to dispatch to ${jid}:`, err.message);
@@ -332,58 +377,61 @@ class WhatsAppService {
     }
   }
 
-  /**
-   * Public send method - redirects to queuing system
-   */
-  async sendDirectMessage(toPhone, message) {
-    const res = await this.enqueueMessage(toPhone, message, 'direct');
+  async sendDirectMessage(toPhone, message, media = {}) {
+    const res = await this.enqueueMessage(toPhone, message, 'direct', media);
     return res.success;
   }
 
-  /**
-   * Order Placement Notification
-   * Includes product links, removes packaging details, removes 'Artisanal Confections'
-   */
-  async notifyOrderPlaced(order) {
-    const settings = await this.getStoreSettingsFromDB();
-    const brand = settings.brand_name || 'SnackzTin';
-    const baseUrl = process.env.STORE_URL || process.env.SITE_URL || process.env.APP_URL || process.env.BASE_URL || 'https://snackztin.web.app';
-    const custPhone = order.customer?.phone;
-    const custName = order.customer?.name || 'Valued Customer';
-
+  formatItemsLines(order, includePrice = true) {
+    const baseUrl = this.getBaseUrl();
     let itemsArr = order.items;
     if (typeof itemsArr === 'string') {
       try { itemsArr = JSON.parse(itemsArr); } catch (_) { itemsArr = []; }
     }
-
-    let itemsList = '  • Handcrafted Product Selection';
-    if (Array.isArray(itemsArr) && itemsArr.length > 0) {
-      itemsList = itemsArr.map(it => {
-        const pid = it.id || it.product_id || it.productId;
-        const link = pid ? `\n    🔗 Link: ${baseUrl}/product/${pid}` : '';
-        return `  • ${it.title} (${it.variant || it.weight || 'Standard'}) x ${it.quantity} - ₹${it.price * it.quantity}${link}`;
-      }).join('\n');
+    if (!Array.isArray(itemsArr) || itemsArr.length === 0) {
+      return '  • Handcrafted Chocolate Selection';
     }
+    return itemsArr.map(it => {
+      const pid = it.id || it.product_id || it.productId;
+      const link = pid ? `\n    🔗 ${baseUrl}/product/${pid}` : '';
+      const qty = parseInt(it.quantity, 10) || 1;
+      const priceStr = includePrice ? ` - ₹${(parseFloat(it.price || 0) * qty).toFixed(0)}` : '';
+      return `  • ${it.title} (${it.variant || it.weight || 'Standard'}) × ${qty}${priceStr}${link}`;
+    }).join('\n');
+  }
 
-    const giftMsg = order.gift_message ? `\n🎁 *Gift Card Note:*\n"${order.gift_message}"\n` : '';
+  async notifyOrderPlaced(order, options = {}) {
+    if (!this.autoNotifyEnabled && !options.force) {
+      return { skipped: true, reason: 'auto_notify_disabled' };
+    }
+    const settings = await this.getStoreSettingsFromDB();
+    const brand = settings.brand_name || 'SnackzTin';
+    const baseUrl = this.getBaseUrl();
+    const custPhone = order.customer?.phone;
+    const custName = order.customer?.name || 'Valued Customer';
+    const ordNum = order.order_number || order.orderNumber;
+    const itemsList = this.formatItemsLines(order, true);
+    const giftMsg = order.gift_message ? `\n🎁 *Gift Card Note:* "${order.gift_message}"\n` : '';
+    const receiptLink = `${baseUrl}/?orderId=${encodeURIComponent(ordNum)}`;
 
     const customerMsg =
 `🍫 *${brand.toUpperCase()} — ORDER CONFIRMED!*
 ━━━━━━━━━━━━━━━━━━━━━━
 Dear *${custName}*, thank you for choosing ${brand}! We have received your order.
 
-📦 *Order ID:* #${order.order_number}
+📦 *Order ID:* #${ordNum}
 📅 *Status:* Received & In Preparation
 
 🛒 *Your Selection:*
 ${itemsList}
 
 💰 *Total Amount:* ₹${order.total_amount}
-💳 *Payment:* ${order.payment_method || 'WhatsApp Order / COD'}
+💳 *Payment:* ${order.payment_method || 'WhatsApp Order / COD'} (${order.payment_status || 'Pending'})
 ${giftMsg}
 📍 *Delivering To:*
 ${order.customer?.address || ''}, ${order.customer?.city || ''} - ${order.customer?.pincode || ''}
 
+🧾 *View Receipt:* ${receiptLink}
 ━━━━━━━━━━━━━━━━━━━━━━
 Need help? Reply directly to this chat.
 _${brand}_`;
@@ -392,14 +440,13 @@ _${brand}_`;
       await this.enqueueMessage(custPhone, customerMsg, 'order_placed');
     }
 
-    // Also notify Admin if configured
     const adminPhone = settings.whatsapp_number;
     if (adminPhone && adminPhone !== custPhone) {
       const adminMsg =
 `🚨 *NEW ORDER ALERT — ${brand.toUpperCase()}*
 ━━━━━━━━━━━━━━━━━━━━━━
-📦 *Order:* #${order.order_number}
-👤 *Customer:* ${custName} (${custPhone})
+📦 *Order:* #${ordNum}
+👤 *Customer:* ${custName} (${custPhone || 'N/A'})
 📍 *City:* ${order.customer?.city || 'N/A'} - ${order.customer?.pincode || ''}
 ${giftMsg}
 🛒 *Items:*
@@ -407,90 +454,232 @@ ${itemsList}
 
 💵 *Total:* ₹${order.total_amount}
 Please check the Admin Portal to manage and dispatch this order.`;
-
       await this.enqueueMessage(adminPhone, adminMsg, 'order_alert');
     }
+    return { queued: true };
   }
 
-  /**
-   * Order Status Update Notification
-   * Includes product links, removes packaging details, removes 'Artisanal Confections'
-   */
-  async notifyOrderStatus(order, newStatus, customNote = '') {
+  async notifyOrderStatus(order, newStatus, customNote = '', options = {}) {
+    if (!this.autoNotifyEnabled && !options.force) {
+      return { skipped: true, reason: 'auto_notify_disabled' };
+    }
     const settings = await this.getStoreSettingsFromDB();
     const brand = settings.brand_name || 'SnackzTin';
-    const baseUrl = process.env.STORE_URL || process.env.SITE_URL || process.env.APP_URL || process.env.BASE_URL || 'https://snackztin.web.app';
     const custPhone = order.customer?.phone;
-    if (!custPhone) return;
+    if (!custPhone) return { skipped: true, reason: 'missing_phone' };
 
+    const ordNum = order.order_number || order.orderNumber;
+    const statusLower = String(newStatus || '').toLowerCase();
     let statusEmoji = '📦';
     let statusDesc = '';
 
-    switch (newStatus.toLowerCase()) {
+    switch (statusLower) {
       case 'confirmed':
         statusEmoji = '✅';
-        statusDesc = 'Your order has been confirmed and is being scheduled for production.';
+        statusDesc = 'Your order has been confirmed and is scheduled for fresh crafting.';
         break;
       case 'packing in cold box':
       case 'preparing':
       case 'processing':
-        statusEmoji = '🍫';
-        statusDesc = 'Your order is handcrafted, freshly prepared, and packed for safe transit.';
+        statusEmoji = '❄️';
+        statusDesc = 'Your chocolates are freshly prepared and packed in insulated thermal cold-box protection.';
         break;
       case 'shipped':
       case 'dispatched':
         statusEmoji = '🚚';
-        statusDesc = 'Your package is out for express delivery!';
+        statusDesc = 'Your package has been dispatched for express delivery!';
         break;
       case 'delivered':
         statusEmoji = '🎉';
-        statusDesc = 'Your order has been delivered! We hope you and your loved ones enjoy it.';
+        statusDesc = 'Your order has been delivered! We hope you enjoy your treats.';
         break;
       case 'cancelled':
         statusEmoji = '❌';
-        statusDesc = 'Your order has been cancelled. If you have any questions, please let us know.';
+        statusDesc = 'Your order has been cancelled. If you have any questions, please reply here.';
         break;
       default:
         statusDesc = `Your order status has been updated to: ${newStatus}`;
     }
 
-    let itemsArr = order.items;
-    if (typeof itemsArr === 'string') {
-      try { itemsArr = JSON.parse(itemsArr); } catch (_) { itemsArr = []; }
-    }
-
-    let itemsSection = '';
-    if (Array.isArray(itemsArr) && itemsArr.length > 0) {
-      itemsSection = '\n\n🛒 *Products Ordered:*\n' + itemsArr.map(it => {
-        const pid = it.id || it.product_id || it.productId;
-        const link = pid ? `\n   🔗 Link: ${baseUrl}/product/${pid}` : '';
-        return ` • ${it.title} (${it.variant || it.weight || 'Standard'}) x ${it.quantity}${link}`;
-      }).join('\n');
-    }
-
+    const courierLine = order.courier_name || order.tracking_number
+      ? `\n🚛 *Courier:* ${order.courier_name || 'Express'}${order.tracking_number ? ` (Tracking: \`${order.tracking_number}\`)` : ''}`
+      : '';
+    const itemsSection = `\n\n🛒 *Products Ordered:*\n${this.formatItemsLines(order, false)}`;
     const noteText = customNote ? `\n\n📝 *Note from Store:* ${customNote}` : '';
+
+    // Check if Delivered & Payment Pending -> attach fixed-amount UPI QR & 1-Tap Pay Link!
+    let extraMedia = {};
+    let paymentSection = '';
+    if (statusLower === 'delivered') {
+      const payDetails = await this.buildUpiPaymentDetails(order, settings);
+      if (!payDetails.isPaid && payDetails.remainingAmount > 0 && payDetails.upiId && payDetails.qrBase64) {
+        extraMedia = { mediaBase64: payDetails.qrBase64, filename: `upi-qr-${ordNum}.png` };
+        paymentSection =
+`\n\n💳 *BALANCE PAYMENT DUE:* ₹${payDetails.remainingAmount.toFixed(2)}
+📲 *1-Tap Pay via UPI App:* ${payDetails.payPageUrl}
+🏷️ *UPI ID:* \`${payDetails.upiId}\`
+_(Scan the attached exact-amount QR code with GPay, PhonePe, or Paytm)_`;
+      }
+    }
 
     const msg =
 `${statusEmoji} *${brand.toUpperCase()} — ORDER UPDATE*
 ━━━━━━━━━━━━━━━━━━━━━━
 Hello *${order.customer?.name || 'Customer'}*,
 
-📦 *Order ID:* #${order.order_number}
-🔖 *Current Status:* *${newStatus.toUpperCase()}*
+📦 *Order ID:* #${ordNum}
+🔖 *Current Status:* *${String(newStatus).toUpperCase()}*${courierLine}
 
-${statusDesc}${itemsSection}${noteText}
+${statusDesc}${itemsSection}${paymentSection}${noteText}
 
 ━━━━━━━━━━━━━━━━━━━━━━
 Thank you for shopping with *${brand}*!
 _${brand}_`;
 
-    await this.enqueueMessage(custPhone, msg, 'status_update');
+    return this.enqueueMessage(custPhone, msg, 'status_update', extraMedia);
+  }
+
+  async sendOrderStatusNotification(order, newStatus, customNote = '', options = {}) {
+    return this.notifyOrderStatus(order, newStatus, customNote, options);
+  }
+
+  /**
+   * Send Fixed-Amount UPI Payment Request with QR PNG to customer
+   */
+  async sendPaymentRequestNotification(order, options = {}) {
+    const settings = await this.getStoreSettingsFromDB();
+    const brand = settings.brand_name || 'SnackzTin';
+    const custPhone = order.customer?.phone;
+    const ordNum = order.order_number || order.orderNumber;
+
+    if (!custPhone) return { success: false, error: 'Customer phone number is missing.' };
+    if (!settings.upi_id) return { success: false, error: 'Merchant UPI ID is not configured in Store Settings.' };
+
+    const payDetails = await this.buildUpiPaymentDetails(order, settings, options.customAmount ?? null);
+    if (payDetails.targetAmount <= 0) {
+      return { success: false, error: 'Order is already fully paid (₹0 remaining balance).' };
+    }
+
+    const isPartial = payDetails.paidAmount > 0 && !options.customAmount;
+    const balanceLine = isPartial
+      ? `💵 *Order Total:* ₹${payDetails.totalAmount.toFixed(2)}\n✅ *Paid So Far:* ₹${payDetails.paidAmount.toFixed(2)}\n⚠️ *Balance Due:* *₹${payDetails.targetAmount.toFixed(2)}*`
+      : `💰 *Exact Amount Due:* *₹${payDetails.targetAmount.toFixed(2)}*`;
+
+    const msg =
+`💳 *${brand.toUpperCase()} — UPI PAYMENT REQUEST*
+━━━━━━━━━━━━━━━━━━━━━━
+Hello *${order.customer?.name || 'Customer'}*,
+
+Please complete your UPI payment for *Order #${ordNum}*:
+${balanceLine}
+
+📲 *1-Tap Pay Link:*
+${payDetails.payPageUrl}
+
+🏷️ *Direct UPI ID:* \`${payDetails.upiId}\`
+_(Or scan the attached QR code in GPay, PhonePe, or Paytm — exact amount ₹${payDetails.targetAmount.toFixed(2)} is pre-filled)_
+
+━━━━━━━━━━━━━━━━━━━━━━
+Once paid, please share a screenshot here so we can verify immediately!
+_${brand}_`;
+
+    const res = await this.enqueueMessage(custPhone, msg, 'payment_request', {
+      mediaBase64: payDetails.qrBase64,
+      filename: `pay-${ordNum}.png`
+    });
+    return {
+      ...res,
+      upiUrl: payDetails.upiUrl,
+      payPageUrl: payDetails.payPageUrl,
+      amount: payDetails.targetAmount
+    };
+  }
+
+  /**
+   * Send Official Customer Receipt via WhatsApp
+   */
+  async sendReceiptNotification(order) {
+    const settings = await this.getStoreSettingsFromDB();
+    const brand = settings.brand_name || 'SnackzTin';
+    const baseUrl = this.getBaseUrl();
+    const custPhone = order.customer?.phone;
+    const ordNum = order.order_number || order.orderNumber;
+    if (!custPhone) return { success: false, error: 'Customer phone number is missing.' };
+
+    const payDetails = await this.buildUpiPaymentDetails(order, settings);
+    const itemsList = this.formatItemsLines(order, true);
+
+    const msg =
+`🧾 *${brand.toUpperCase()} — OFFICIAL RECEIPT*
+━━━━━━━━━━━━━━━━━━━━━━
+👤 *Customer:* ${order.customer?.name || 'Customer'}
+📦 *Order ID:* #${ordNum}
+📅 *Date:* ${new Date(order.created_at || Date.now()).toLocaleDateString('en-IN')}
+
+🛒 *Items:*
+${itemsList}
+
+💵 *Order Total:* ₹${payDetails.totalAmount.toFixed(2)}
+💳 *Payment Method:* ${order.payment_method || 'UPI / COD'} (${order.payment_status || 'Pending'})
+✅ *Paid:* ₹${payDetails.paidAmount.toFixed(2)}
+${payDetails.remainingAmount > 0 ? `⚠️ *Balance Due:* ₹${payDetails.remainingAmount.toFixed(2)}\n📲 *Pay Online:* ${payDetails.payPageUrl}\n` : ''}
+🔗 *Full Digital Invoice:* ${baseUrl}/?orderId=${encodeURIComponent(ordNum)}
+━━━━━━━━━━━━━━━━━━━━━━
+Thank you for shopping with *${brand}*!`;
+
+    return this.enqueueMessage(custPhone, msg, 'receipt');
+  }
+
+  /**
+   * Send PNG Photo / Document Broadcast to a Channel or Group JID
+   */
+  async sendMediaToJid(jid, imageBase64, caption, deliveryMode = 'photo', filename = 'broadcast.png') {
+    if (!this.sock || !this.isConnected) {
+      return { success: false, error: 'WhatsApp is not connected.' };
+    }
+    const cleanBase64 = String(imageBase64 || '').replace(/^data:image\/\w+;base64,/, '');
+    const buf = Buffer.from(cleanBase64, 'base64');
+    if (deliveryMode === 'document') {
+      await this.sock.sendMessage(jid, {
+        document: buf,
+        mimetype: 'image/png',
+        fileName: filename,
+        caption: caption || ''
+      });
+    } else {
+      await this.sock.sendMessage(jid, {
+        image: buf,
+        caption: caption || ''
+      });
+    }
+    return { success: true };
+  }
+
+  async resolveChannelByInvite(channelUrl) {
+    if (!this.sock || !this.isConnected) throw new Error('WhatsApp not connected');
+    const match = String(channelUrl || '').match(/channel\/([A-Za-z0-9_-]+)/);
+    const code = match ? match[1] : String(channelUrl || '').trim();
+    if (!code) throw new Error('Invalid WhatsApp Channel URL or invite code');
+    if (typeof this.sock.newsletterMetadata === 'function') {
+      return this.sock.newsletterMetadata('invite', code);
+    }
+    throw new Error('Channel metadata lookup is not supported in this Baileys version');
+  }
+
+  async listParticipatingGroups() {
+    if (!this.sock || !this.isConnected) throw new Error('WhatsApp not connected');
+    const groupsMap = await this.sock.groupFetchAllParticipating();
+    return Object.values(groupsMap || {}).map(g => ({
+      id: g.id,
+      subject: g.subject || g.id,
+      size: Array.isArray(g.participants) ? g.participants.length : 0
+    }));
   }
 
   async disconnect() {
     try {
       if (this.sock) {
-        await this.sock.logout();
+        await this.sock.logout().catch(() => {});
         this.sock.end();
         this.sock = null;
       }
@@ -510,18 +699,46 @@ _${brand}_`;
   }
 
   async getQueueStatus() {
-    if (!this.pool) return { unsentCount: 0, items: [] };
+    if (!this.db) return { unsentCount: 0, items: [] };
     try {
-      const res = await this.pool.query(
-        'SELECT id, recipient, message_type, sent, created_at FROM messages WHERE sent = false ORDER BY created_at ASC'
-      );
-      return {
-        unsentCount: res.rows.length,
-        items: res.rows
-      };
+      const snap = await this.db.collection(MESSAGES_COLLECTION)
+        .where('sent', '==', false)
+        .get();
+      const items = snap.docs
+        .map(doc => {
+          const d = doc.data();
+          return {
+            id: doc.id,
+            recipient: d.recipient,
+            message_type: d.message_type,
+            has_media: Boolean(d.media_base64),
+            sent: d.sent,
+            created_at: d.created_at
+          };
+        })
+        .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+      return { unsentCount: items.length, items };
     } catch (err) {
       return { unsentCount: 0, error: err.message };
     }
+  }
+
+  async retryQueue() {
+    await this.processQueue();
+    return this.getQueueStatus();
+  }
+
+  async clearQueue() {
+    if (!this.db) return { cleared: 0 };
+    const snap = await this.db.collection(MESSAGES_COLLECTION)
+      .where('sent', '==', false)
+      .get();
+    let cleared = 0;
+    for (const doc of snap.docs) {
+      await doc.ref.delete();
+      cleared++;
+    }
+    return { cleared };
   }
 }
 

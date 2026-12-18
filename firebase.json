@@ -71,6 +71,14 @@
         "destination": "/admin.html"
       },
       {
+        "source": "/pay",
+        "destination": "/pay.html"
+      },
+      {
+        "source": "/pay.html",
+        "destination": "/pay.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

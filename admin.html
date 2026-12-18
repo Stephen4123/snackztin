@@ -54,6 +54,12 @@
       color: #2b0f18;
     }
     .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-modal, #receipt-modal * { visibility: visible !important; }
+      #receipt-modal { position: absolute !important; inset: 0 !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      .no-print { display: none !important; }
+    }
 
     /* Aimy's Fashion Luxury Burgundy Sidebar & Components */
     .luxury-sidebar {
@@ -218,30 +224,46 @@
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1.5">
-        <button data-tab="tab-analytics" onclick="selectDrawerTab('tab-analytics')" class="nav-tab active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-active">
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
+        <button data-tab="tab-analytics" onclick="selectDrawerTab('tab-analytics')" class="nav-tab active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-active">
           <span class="text-base">📊</span>
           <span>Analytics Overview</span>
         </button>
-        <button data-tab="tab-products" onclick="selectDrawerTab('tab-products')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+        <button data-tab="tab-products" onclick="selectDrawerTab('tab-products')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
           <span class="text-base">📦</span>
           <span>Products (CRUD)</span>
         </button>
-        <button data-tab="tab-categories" onclick="selectDrawerTab('tab-categories')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+        <button data-tab="tab-categories" onclick="selectDrawerTab('tab-categories')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
           <span class="text-base">🏷️</span>
-          <span>Categories</span>
+          <span>Categories &amp; Subcats</span>
         </button>
-        <button data-tab="tab-orders" onclick="selectDrawerTab('tab-orders')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+        <button data-tab="tab-inventory" onclick="selectDrawerTab('tab-inventory')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+          <span class="text-base">📋</span>
+          <span>Inventory &amp; Stock</span>
+        </button>
+        <button data-tab="tab-stock-ledger" onclick="selectDrawerTab('tab-stock-ledger')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+          <span class="text-base">📥</span>
+          <span>Stock Ledger</span>
+        </button>
+        <button data-tab="tab-wholesale" onclick="selectDrawerTab('tab-wholesale')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+          <span class="text-base">🧾</span>
+          <span>Wholesale &amp; Profit</span>
+        </button>
+        <button data-tab="tab-orders" onclick="selectDrawerTab('tab-orders')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
           <span class="text-base">🛒</span>
-          <span>Orders Management</span>
+          <span>Orders &amp; UPI Payments</span>
         </button>
-        <button data-tab="tab-settings" onclick="selectDrawerTab('tab-settings')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+        <button data-tab="tab-settings" onclick="selectDrawerTab('tab-settings')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
           <span class="text-base">⚙️</span>
-          <span>Store & Branding</span>
+          <span>Store, Banner &amp; UPI</span>
         </button>
-        <button data-tab="tab-whatsapp" onclick="selectDrawerTab('tab-whatsapp')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+        <button data-tab="tab-whatsapp" onclick="selectDrawerTab('tab-whatsapp')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
           <span class="text-base">💬</span>
-          <span>WhatsApp Baileys QR</span>
+          <span>WhatsApp &amp; Broadcast</span>
+        </button>
+        <button data-tab="tab-users" onclick="selectDrawerTab('tab-users')" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all luxury-nav-idle">
+          <span class="text-base">👥</span>
+          <span>Admin Users</span>
         </button>
       </div>
 
@@ -296,11 +318,15 @@
       <!-- Quick Mobile Horizontal Pill Tabs (Extra fast switching on small screens) -->
       <div class="md:hidden border-t border-white/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#2d061b]/80">
         <button data-tab="tab-analytics" onclick="setActiveTab('tab-analytics')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#a21343] text-white transition">📊 Analytics</button>
-        <button data-tab="tab-products" onclick="setActiveTab('tab-products')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">📦 Products</button>
-        <button data-tab="tab-categories" onclick="setActiveTab('tab-categories')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">🏷️ Categories</button>
         <button data-tab="tab-orders" onclick="setActiveTab('tab-orders')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">🛒 Orders</button>
+        <button data-tab="tab-products" onclick="setActiveTab('tab-products')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">📦 Products</button>
+        <button data-tab="tab-inventory" onclick="setActiveTab('tab-inventory')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">📋 Stock</button>
+        <button data-tab="tab-stock-ledger" onclick="setActiveTab('tab-stock-ledger')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">📥 Ledger</button>
+        <button data-tab="tab-wholesale" onclick="setActiveTab('tab-wholesale')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">🧾 Profit</button>
+        <button data-tab="tab-categories" onclick="setActiveTab('tab-categories')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">🏷️ Categories</button>
         <button data-tab="tab-settings" onclick="setActiveTab('tab-settings')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">⚙️ Settings</button>
         <button data-tab="tab-whatsapp" onclick="setActiveTab('tab-whatsapp')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">💬 WhatsApp</button>
+        <button data-tab="tab-users" onclick="setActiveTab('tab-users')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">👥 Users</button>
       </div>
     </header>
 
@@ -308,30 +334,36 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full grid grid-cols-1 md:grid-cols-5 gap-5 md:gap-8">
 
       <!-- DESKTOP SIDEBAR NAVIGATION -->
-      <aside id="admin-desktop-sidebar" class="hidden md:block md:col-span-1 space-y-2">
-        <button data-tab="tab-analytics" class="nav-tab active w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-active cursor-pointer">
-          <span>📊</span>
-          <span>Analytics Overview</span>
+      <aside id="admin-desktop-sidebar" class="hidden md:block md:col-span-1 space-y-1.5">
+        <button data-tab="tab-analytics" class="nav-tab active w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-active cursor-pointer">
+          <span>📊</span><span>Analytics Overview</span>
         </button>
-        <button data-tab="tab-products" class="nav-tab w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>📦</span>
-          <span>Products (CRUD)</span>
+        <button data-tab="tab-products" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>📦</span><span>Products (CRUD)</span>
         </button>
-        <button data-tab="tab-categories" class="nav-tab w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>🏷️</span>
-          <span>Categories</span>
+        <button data-tab="tab-categories" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>🏷️</span><span>Categories &amp; Subcats</span>
         </button>
-        <button data-tab="tab-orders" class="nav-tab w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>🛒</span>
-          <span>Orders Management</span>
+        <button data-tab="tab-inventory" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>📋</span><span>Inventory &amp; Stock</span>
         </button>
-        <button data-tab="tab-settings" class="nav-tab w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>⚙️</span>
-          <span>Store & Branding</span>
+        <button data-tab="tab-stock-ledger" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>📥</span><span>Stock Ledger</span>
         </button>
-        <button data-tab="tab-whatsapp" class="nav-tab w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>💬</span>
-          <span>WhatsApp Baileys QR</span>
+        <button data-tab="tab-wholesale" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>🧾</span><span>Wholesale &amp; Profit</span>
+        </button>
+        <button data-tab="tab-orders" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>🛒</span><span>Orders &amp; UPI Pay</span>
+        </button>
+        <button data-tab="tab-settings" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>⚙️</span><span>Store, Banner &amp; UPI</span>
+        </button>
+        <button data-tab="tab-whatsapp" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>💬</span><span>WhatsApp &amp; Broadcast</span>
+        </button>
+        <button data-tab="tab-users" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+          <span>👥</span><span>Admin Users</span>
         </button>
       </aside>
 
@@ -345,34 +377,70 @@
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Analytics Snapshot</h2>
-              <p class="text-xs text-[#6d4b57] mt-0.5">Live metrics synced directly with Neon PostgreSQL.</p>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Live storefront metrics, payments, stock ledger, and wholesale margin telemetry.</p>
             </div>
             <button onclick="loadAdminStats(true)" class="text-xs font-bold px-3.5 py-2 rounded-full bg-white border border-[#ecd7df] hover:border-[#7a0e32] text-[#4a0920] shadow-2xs transition cursor-pointer">
               Refresh 🔄
             </button>
           </div>
 
-          <!-- KPI Cards -->
+          <!-- Row 1 KPI Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="luxury-card p-3.5 sm:p-5 rounded-2xl">
               <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Total Sales</span>
               <h3 id="stat-revenue" class="text-lg sm:text-2xl font-serif font-bold text-[#330d1a] mt-1">₹0</h3>
-              <p class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold mt-1">Live from PostgreSQL</p>
+              <p class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold mt-1">Non-cancelled orders</p>
             </div>
             <div class="luxury-card p-3.5 sm:p-5 rounded-2xl">
-              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Total Orders</span>
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Total / Active Orders</span>
               <h3 id="stat-orders" class="text-lg sm:text-2xl font-serif font-bold text-[#330d1a] mt-1">0</h3>
-              <p class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">Direct &amp; WhatsApp orders</p>
+              <p id="stat-active-orders-sub" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">0 active in progress</p>
             </div>
             <div class="luxury-card p-3.5 sm:p-5 rounded-2xl">
-              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Active Products</span>
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Catalog Products</span>
               <h3 id="stat-products" class="text-lg sm:text-2xl font-serif font-bold text-[#330d1a] mt-1">0</h3>
-              <p class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">Listed catalog items</p>
+              <p id="stat-products-sub" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">Live + Hidden</p>
             </div>
             <div class="luxury-card p-3.5 sm:p-5 rounded-2xl">
-              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Low Stock</span>
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Low Stock Alerts</span>
               <h3 id="stat-low-stock" class="text-lg sm:text-2xl font-serif font-bold text-amber-600 mt-1">0</h3>
               <p class="text-[10px] sm:text-[11px] text-amber-700 mt-1">&lt; 5 units remaining</p>
+            </div>
+          </div>
+
+          <!-- Row 2 Financial & Stock Parity KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="luxury-card p-3.5 sm:p-5 rounded-2xl border-l-4 border-amber-500">
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Payment Pending</span>
+              <h3 id="stat-pay-pending-amt" class="text-lg sm:text-2xl font-serif font-bold text-amber-700 mt-1">₹0</h3>
+              <p id="stat-pay-pending-cnt" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">0 orders due</p>
+            </div>
+            <div class="luxury-card p-3.5 sm:p-5 rounded-2xl border-l-4 border-emerald-500">
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Payment Received</span>
+              <h3 id="stat-pay-paid-amt" class="text-lg sm:text-2xl font-serif font-bold text-emerald-700 mt-1">₹0</h3>
+              <p id="stat-pay-paid-cnt" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">0 settled orders</p>
+            </div>
+            <div class="luxury-card p-3.5 sm:p-5 rounded-2xl border-l-4 border-[#7a0e32]">
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Inventory Stock</span>
+              <h3 id="stat-stock-remaining" class="text-lg sm:text-2xl font-serif font-bold text-[#330d1a] mt-1">0 pcs</h3>
+              <p id="stat-stock-sold-sub" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">0 pcs sold</p>
+            </div>
+            <div class="luxury-card p-3.5 sm:p-5 rounded-2xl border-l-4 border-indigo-500">
+              <span class="text-[10px] sm:text-xs font-bold text-[#8d6673] uppercase tracking-wider">Hidden Incoming</span>
+              <h3 id="stat-hidden-items" class="text-lg sm:text-2xl font-serif font-bold text-indigo-700 mt-1">0</h3>
+              <p id="stat-hidden-pieces" class="text-[10px] sm:text-[11px] text-[#6d4b57] mt-1">0 pcs awaiting publish</p>
+            </div>
+          </div>
+
+          <!-- Payment Methods Breakdown & Status Counts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="luxury-card rounded-3xl p-4 sm:p-6">
+              <h3 class="font-serif text-base font-bold text-[#330d1a] mb-3">Payment Methods Breakdown</h3>
+              <div id="analytics-payment-methods" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+            </div>
+            <div class="luxury-card rounded-3xl p-4 sm:p-6">
+              <h3 class="font-serif text-base font-bold text-[#330d1a] mb-3">Order Pipeline Summary</h3>
+              <div id="analytics-status-pills" class="flex flex-wrap gap-2 text-xs"></div>
             </div>
           </div>
 
@@ -390,7 +458,10 @@
 
             <!-- Low Stock Watchlist -->
             <div class="luxury-card rounded-3xl p-4 sm:p-6">
-              <h3 class="font-serif text-base sm:text-lg font-bold text-[#330d1a] mb-3">Low Stock Watchlist</h3>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-base sm:text-lg font-bold text-[#330d1a]">Low Stock Watchlist</h3>
+                <button onclick="setActiveTab('tab-inventory')" class="text-[11px] font-bold text-[#7a0e32] hover:underline cursor-pointer">Manage →</button>
+              </div>
               <div id="low-stock-list" class="space-y-2 text-xs">
                 <p class="text-[#8d6673] py-4 text-center">Checking inventory...</p>
               </div>
@@ -405,12 +476,28 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Products Inventory</h2>
-              <p class="text-xs text-[#6d4b57] mt-0.5">Manage pricing, specifications, sizes/weights, and live stock.</p>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Manage pricing, wholesale costs, display order, visibility, and pack stock.</p>
             </div>
-            <button onclick="openProductEditModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-full luxury-btn-primary text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
-              <span>+ Add New Product</span>
-              <span>📦</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleProductReorderMode()" id="btn-toggle-reorder" class="px-3.5 py-2.5 rounded-full bg-white border border-[#ecd7df] hover:border-[#7a0e32] text-[#4a0920] text-xs font-bold cursor-pointer">
+                ↕️ Reorder
+              </button>
+              <button onclick="exportProductsCsv()" class="px-3.5 py-2.5 rounded-full bg-white border border-[#ecd7df] hover:border-[#7a0e32] text-[#4a0920] text-xs font-bold cursor-pointer">
+                📥 CSV
+              </button>
+              <button onclick="openProductEditModal()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-full luxury-btn-primary text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span>+ Add Product</span>
+                <span>📦</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="reorder-save-banner" class="hidden luxury-card rounded-2xl p-3 bg-amber-50/90 border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-amber-900">↕️ Display Reorder Mode Active — Use Up/Down arrows to arrange storefront sequence.</span>
+            <div class="flex gap-2">
+              <button onclick="toggleProductReorderMode()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer">Cancel</button>
+              <button onclick="saveProductDisplayOrder()" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">Save Order 💾</button>
+            </div>
           </div>
 
           <!-- Filter & Search Bar -->
@@ -433,7 +520,7 @@
                   <tr>
                     <th class="p-4">Product</th>
                     <th class="p-4">Category</th>
-                    <th class="p-4">Selling Price</th>
+                    <th class="p-4">Pricing &amp; Cost</th>
                     <th class="p-4">Variants &amp; Stock</th>
                     <th class="p-4 text-right">Actions</th>
                   </tr>
@@ -508,31 +595,163 @@
         </section>
 
         <!-- ============================================== -->
-        <!-- TAB 4: ORDERS MANAGEMENT -->
+        <!-- TAB 4: INVENTORY & LOW STOCK -->
+        <!-- ============================================== -->
+        <section id="tab-inventory" class="tab-pane hidden space-y-5 sm:space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Inventory &amp; Stock Control</h2>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Monitor variant stock levels, spot low-stock warnings, and edit pack counts.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="inventory-stock-filter" onchange="renderInventoryTab()" class="px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-semibold text-[#330d1a]">
+                <option value="all">All Products</option>
+                <option value="low">Low Stock (&lt; 5)</option>
+                <option value="out">Out of Stock (0)</option>
+              </select>
+              <button onclick="exportInventoryCsv()" class="px-3.5 py-2 rounded-full bg-white border border-[#ecd7df] hover:border-[#7a0e32] text-[#4a0920] text-xs font-bold cursor-pointer">📥 Export CSV</button>
+            </div>
+          </div>
+          <div id="inventory-mobile-list" class="md:hidden space-y-3"></div>
+          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                  <tr>
+                    <th class="p-4">Product</th>
+                    <th class="p-4">Category</th>
+                    <th class="p-4">Variants &amp; Stock Breakdown</th>
+                    <th class="p-4">Total Stock</th>
+                    <th class="p-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table-body" class="divide-y divide-[#f8ebef]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 5: STOCK LEDGER (INCOMING HIDDEN VS LIVE) -->
+        <!-- ============================================== -->
+        <section id="tab-stock-ledger" class="tab-pane hidden space-y-5 sm:space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Stock Ledger (Incoming &amp; Live)</h2>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Track total pieces vs hidden incoming batches and publish live in 1 click.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openProductEditModal(true)" class="px-4 py-2 rounded-full bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">+ Add Incoming Stock</button>
+              <button onclick="exportStockLedgerCsv()" class="px-3.5 py-2 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] text-xs font-bold cursor-pointer">📥 CSV</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="luxury-card p-3.5 rounded-2xl"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Total Pieces</span><h4 id="ledger-total-pieces" class="text-lg font-bold text-[#330d1a] mt-0.5">0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Hidden Incoming</span><h4 id="ledger-hidden-pieces" class="text-lg font-bold text-indigo-700 mt-0.5">0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Sold Pieces</span><h4 id="ledger-sold-pieces" class="text-lg font-bold text-emerald-700 mt-0.5">0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Remaining Stock</span><h4 id="ledger-remaining-pieces" class="text-lg font-bold text-[#7a0e32] mt-0.5">0</h4></div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setLedgerFilter('all')" class="ledger-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#7a0e32] text-white cursor-pointer" data-filter="all">All Batches</button>
+            <button onclick="setLedgerFilter('hidden')" class="ledger-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer" data-filter="hidden">Hidden Incoming Only</button>
+            <button onclick="setLedgerFilter('live')" class="ledger-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer" data-filter="live">Live Storefront Only</button>
+          </div>
+
+          <div id="stock-ledger-mobile-list" class="md:hidden space-y-3"></div>
+          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                  <tr>
+                    <th class="p-4">Product</th>
+                    <th class="p-4">Supplier / Status</th>
+                    <th class="p-4">Original</th>
+                    <th class="p-4">Sold</th>
+                    <th class="p-4">Remaining</th>
+                    <th class="p-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-ledger-table-body" class="divide-y divide-[#f8ebef]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 6: WHOLESALE DETAILS & PROFIT -->
+        <!-- ============================================== -->
+        <section id="tab-wholesale" class="tab-pane hidden space-y-5 sm:space-y-6">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Wholesale Costing &amp; Profit Ledger</h2>
+            <p class="text-xs text-[#6d4b57] mt-0.5">Admin-only profit margins, cost price tracking, and potential stock earnings.</p>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="luxury-card p-3.5 rounded-2xl border-l-4 border-emerald-500"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Realized Profit (Sold)</span><h4 id="wh-realized-profit" class="text-lg font-bold text-emerald-700 mt-0.5">₹0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl border-l-4 border-[#7a0e32]"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Potential Stock Profit</span><h4 id="wh-potential-profit" class="text-lg font-bold text-[#7a0e32] mt-0.5">₹0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl border-l-4 border-slate-500"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Realized Wholesale Cost</span><h4 id="wh-realized-cost" class="text-lg font-bold text-[#330d1a] mt-0.5">₹0</h4></div>
+            <div class="luxury-card p-3.5 rounded-2xl border-l-4 border-amber-500"><span class="text-[10px] font-bold uppercase text-[#8d6673]">Missing Cost Price</span><h4 id="wh-missing-cost" class="text-lg font-bold text-amber-700 mt-0.5">0</h4></div>
+          </div>
+
+          <div id="wholesale-mobile-list" class="md:hidden space-y-3"></div>
+          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                  <tr>
+                    <th class="p-4">Product</th>
+                    <th class="p-4">Selling Price</th>
+                    <th class="p-4">Wholesale Cost (₹)</th>
+                    <th class="p-4">Supplier</th>
+                    <th class="p-4">Margin / Sold Profit</th>
+                    <th class="p-4 text-right">Save</th>
+                  </tr>
+                </thead>
+                <tbody id="wholesale-table-body" class="divide-y divide-[#f8ebef]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 7: ORDERS & UPI PAYMENTS MANAGEMENT -->
         <!-- ============================================== -->
         <section id="tab-orders" class="tab-pane hidden space-y-5 sm:space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Orders Management</h2>
-              <p class="text-xs text-[#6d4b57] mt-0.5">Track fulfillment, update live status, and message customers via WhatsApp.</p>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Orders &amp; UPI Payments</h2>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Manage order statuses, partial/UPI payments, print receipts, and dispatch WhatsApp QR requests.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input type="text" id="order-search-input" placeholder="Search order ID / customer..."
-                class="flex-1 sm:w-48 px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs focus:outline-none focus:border-[#7a0e32]">
-              <select id="order-status-filter" class="px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-semibold text-[#330d1a]">
-                <option value="All">All Statuses</option>
-                <option value="Pending">Pending</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Packing in Cold Box">Packing in Cold Box</option>
-                <option value="Shipped">Shipped</option>
-                <option value="Delivered">Delivered</option>
-                <option value="Cancelled">Cancelled</option>
+                class="flex-1 sm:w-44 px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs focus:outline-none focus:border-[#7a0e32]">
+              <select id="order-payment-filter" onchange="filterAndRenderOrders()" class="px-3 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-semibold text-[#330d1a]">
+                <option value="All">All Payments</option>
+                <option value="Unpaid">Pending / Partial Due</option>
+                <option value="Paid">Fully Paid</option>
               </select>
+              <button onclick="exportOrdersCsv()" class="px-3 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-bold text-[#4a0920] hover:border-[#7a0e32] cursor-pointer">📥 CSV</button>
               <button onclick="loadAdminOrders(true)" class="px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-bold text-[#4a0920] hover:border-[#7a0e32] cursor-pointer">
                 Refresh 🔄
               </button>
             </div>
           </div>
+
+          <!-- Order Status Quick Filter Pills (with Active / Cancelled parity) -->
+          <div id="order-status-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <button data-status="Active" onclick="setOrderStatusFilter('Active')" class="order-status-pill px-3 py-1.5 rounded-full bg-[#7a0e32] text-white cursor-pointer">Active Orders</button>
+            <button data-status="All" onclick="setOrderStatusFilter('All')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">All</button>
+            <button data-status="Pending" onclick="setOrderStatusFilter('Pending')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Pending</button>
+            <button data-status="Confirmed" onclick="setOrderStatusFilter('Confirmed')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Confirmed</button>
+            <button data-status="Processing" onclick="setOrderStatusFilter('Processing')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Processing</button>
+            <button data-status="Packing in Cold Box" onclick="setOrderStatusFilter('Packing in Cold Box')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Cold Box</button>
+            <button data-status="Shipped" onclick="setOrderStatusFilter('Shipped')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Shipped</button>
+            <button data-status="Delivered" onclick="setOrderStatusFilter('Delivered')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Delivered</button>
+            <button data-status="Cancelled" onclick="setOrderStatusFilter('Cancelled')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Cancelled</button>
+          </div>
+          <input type="hidden" id="order-status-filter" value="Active">
 
           <!-- Mobile Orders Cards (< md) -->
           <div id="admin-orders-mobile-list" class="md:hidden space-y-3"></div>
@@ -545,9 +764,9 @@
                   <tr>
                     <th class="p-4">Order ID</th>
                     <th class="p-4">Customer</th>
-                    <th class="p-4">Items</th>
-                    <th class="p-4">Total</th>
-                    <th class="p-4">Status</th>
+                    <th class="p-4">Items &amp; Courier</th>
+                    <th class="p-4">Payment &amp; Balance</th>
+                    <th class="p-4">Order Status</th>
                     <th class="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -558,16 +777,16 @@
         </section>
 
         <!-- ============================================== -->
-        <!-- TAB 5: STORE & BRANDING SETTINGS -->
+        <!-- TAB 8: STORE, BANNER, HERO & UPI SETTINGS -->
         <!-- ============================================== -->
         <section id="tab-settings" class="tab-pane hidden space-y-5 sm:space-y-6">
           <div>
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Store &amp; Branding Settings</h2>
-            <p class="text-xs text-[#6d4b57] mt-0.5">Updates here sync dynamically across your storefront, invoices, and WhatsApp messages.</p>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Store, Banner, Delivery &amp; UPI Settings</h2>
+            <p class="text-xs text-[#6d4b57] mt-0.5">All controls here sync live with storefront appearance, free delivery rules, and UPI QR requests.</p>
           </div>
 
-          <div class="luxury-card rounded-3xl p-4 sm:p-8 max-w-3xl">
-            <form id="store-settings-form" class="space-y-5 text-xs">
+          <div class="luxury-card rounded-3xl p-4 sm:p-8 max-w-4xl">
+            <form id="store-settings-form" class="space-y-6 text-xs">
 
               <!-- Store Brand Logo -->
               <div class="p-4 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3]">
@@ -590,7 +809,48 @@
                       class="w-full px-3 py-2 bg-white border border-[#ecd7df] rounded-xl text-xs focus:outline-none focus:border-[#7a0e32]">
                   </div>
                 </div>
-                <p class="text-[11px] text-[#8d6673] mt-2">Upload PNG/JPG or paste an image URL. Appears across navbar, footer, and modals.</p>
+              </div>
+
+              <!-- Hero Background Banner Controls -->
+              <div class="p-4 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label class="block font-bold text-[#4a0920] uppercase">Storefront Hero Background Banner</label>
+                    <p class="text-[11px] text-[#8d6673]">Customize or turn OFF/ON the blended chocolate background artwork behind the storefront hero.</p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] cursor-pointer">
+                    <input type="checkbox" id="setting-hero-bg-enabled" checked class="w-4 h-4 accent-[#7a0e32]">
+                    <span class="font-bold text-[#330d1a]">Show Hero Background</span>
+                  </label>
+                </div>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <img id="admin-hero-preview-img" src="/assets/hero-chocolates-bg.jpg" alt="Hero Background" class="w-28 h-16 rounded-xl object-cover border border-[#ecd7df] bg-white shrink-0">
+                  <div class="flex-1 w-full space-y-2">
+                    <div class="flex flex-wrap gap-2">
+                      <input type="file" id="admin-hero-file" accept="image/*" onchange="handleAdminHeroUpload(this)"
+                        class="max-w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-[#7a0e32] file:text-white file:text-xs file:cursor-pointer">
+                      <button type="button" onclick="resetAdminHeroBg()" class="px-3 py-1.5 rounded-xl bg-white border border-[#ecd7df] text-[#4a0920] font-bold cursor-pointer">Reset Default</button>
+                    </div>
+                    <input type="text" id="setting-hero-bg-url" placeholder="/assets/hero-chocolates-bg.jpg" oninput="document.getElementById('admin-hero-preview-img').src=formatMediaUrl(this.value)"
+                      class="w-full px-3 py-2 bg-white border border-[#ecd7df] rounded-xl text-xs focus:outline-none focus:border-[#7a0e32]">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top Announcement Banner ON/OFF + Text -->
+              <div class="p-4 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label class="block font-bold text-[#4a0920] uppercase">Top Announcement Banner</label>
+                    <p class="text-[11px] text-[#8d6673]">Turn OFF to completely hide the burgundy announcement strip at the top of your website.</p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] cursor-pointer">
+                    <input type="checkbox" id="setting-announcement-enabled" checked class="w-4 h-4 accent-[#7a0e32]">
+                    <span class="font-bold text-[#330d1a]">Announcement ON</span>
+                  </label>
+                </div>
+                <input type="text" id="setting-announcement" value="🍫 Free Insulated Cold-Box Delivery on orders above ₹799 | 100% Pure Cocoa Butter"
+                  class="w-full px-4 py-2.5 bg-white border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
               </div>
 
               <!-- Brand Name & Slogan -->
@@ -599,27 +859,57 @@
                   <label class="block font-bold text-[#4a0920] uppercase mb-1">Brand Name *</label>
                   <input type="text" id="setting-brand-name" required value="SnackzTin"
                     class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl text-sm font-bold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
-                  <p class="text-[11px] text-[#8d6673] mt-1">Updates navbar, footer, and invoices.</p>
                 </div>
                 <div>
                   <label class="block font-bold text-[#4a0920] uppercase mb-1">Tagline / Slogan</label>
-                  <input type="text" id="setting-tagline" value="" placeholder="Optional brand slogan"
+                  <input type="text" id="setting-tagline" value="" placeholder="Artisanal Chocolates & Luxury Confections"
                     class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl text-sm focus:outline-none focus:border-[#7a0e32]">
                 </div>
               </div>
 
-              <!-- WhatsApp Business Number -->
-              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                <label class="block font-bold text-emerald-900 uppercase mb-1">WhatsApp Business Ordering Number *</label>
-                <div class="flex items-center gap-2">
-                  <span class="text-lg">💬</span>
+              <!-- Merchant UPI & WhatsApp Settings -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                  <label class="block font-bold text-indigo-950 uppercase mb-1">Merchant UPI ID (For QR &amp; 1-Tap Pay) *</label>
+                  <input type="text" id="setting-upi-id" placeholder="e.g. snackztin@okaxis or 9876543210@ybl"
+                    class="w-full px-4 py-2 bg-white border border-indigo-300 rounded-xl font-mono font-bold text-indigo-950 focus:outline-none focus:border-indigo-700">
+                  <p class="text-[11px] text-indigo-900/75 mt-1.5">Used on <code>/pay</code> checkout &amp; automated WhatsApp QR requests.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <label class="block font-bold text-emerald-900 uppercase mb-1">WhatsApp Business Ordering Number *</label>
                   <input type="text" id="setting-whatsapp-phone" required value="918078864233"
                     class="w-full px-4 py-2 bg-white border border-emerald-300 rounded-xl font-mono font-bold text-emerald-950 focus:outline-none focus:border-emerald-700">
+                  <p class="text-[11px] text-emerald-800 mt-1.5">Direct WhatsApp chat &amp; Admin New Order Alerts target.</p>
                 </div>
-                <p class="text-[11px] text-emerald-800 mt-1.5">All customer checkout &amp; direct buy clicks redirect to this WhatsApp number.</p>
               </div>
 
-              <!-- Contacts -->
+              <!-- Delivery Charges & Global Free Delivery -->
+              <div class="p-4 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <label class="block font-bold text-[#4a0920] uppercase">Delivery Charge &amp; Free Shipping Rules</label>
+                    <p class="text-[11px] text-[#8d6673]">Syncs live with Customer Shopping Bag &amp; Checkout calculation.</p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 cursor-pointer">
+                    <input type="checkbox" id="setting-free-delivery-all" class="w-4 h-4 accent-emerald-700">
+                    <span class="font-bold text-emerald-900">Free Delivery for All Orders (₹0)</span>
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block font-bold text-[#4a0920] uppercase mb-1">Free Delivery Minimum (₹)</label>
+                    <input type="number" id="setting-min-free" value="799" min="0"
+                      class="w-full px-4 py-2.5 bg-white border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-[#4a0920] uppercase mb-1">Standard Delivery Fee (₹)</label>
+                    <input type="number" id="setting-delivery-fee" value="60" min="0"
+                      class="w-full px-4 py-2.5 bg-white border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Contacts & WhatsApp Channel -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block font-bold text-[#4a0920] uppercase mb-1">Support Email</label>
@@ -631,26 +921,15 @@
                   <input type="text" id="setting-phone" value="+91 80788 64233"
                     class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
                 </div>
-              </div>
-
-              <!-- Announcement Banner -->
-              <div>
-                <label class="block font-bold text-[#4a0920] uppercase mb-1">Top Announcement Bar Text</label>
-                <input type="text" id="setting-announcement" value="🍫 Free Insulated Cold-Box Delivery on orders above ₹799 | 100% Pure Cocoa Butter"
-                  class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
-              </div>
-
-              <!-- Shipping Rates -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block font-bold text-[#4a0920] uppercase mb-1">Free Delivery Minimum (₹)</label>
-                  <input type="number" id="setting-min-free" value="799"
+                  <label class="block font-bold text-[#4a0920] uppercase mb-1">WhatsApp Channel Invite URL</label>
+                  <input type="text" id="setting-wa-channel-url" placeholder="https://whatsapp.com/channel/..."
                     class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
                 </div>
                 <div>
-                  <label class="block font-bold text-[#4a0920] uppercase mb-1">Standard Delivery Fee (₹)</label>
-                  <input type="number" id="setting-delivery-fee" value="60"
-                    class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
+                  <label class="block font-bold text-[#4a0920] uppercase mb-1">WhatsApp Channel JID</label>
+                  <input type="text" id="setting-wa-channel-jid" placeholder="12036...@newsletter"
+                    class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-mono focus:outline-none focus:border-[#7a0e32]">
                 </div>
               </div>
 
@@ -666,12 +945,18 @@
         </section>
 
         <!-- ============================================== -->
-        <!-- TAB 6: WHATSAPP BAILEYS QR INTEGRATION -->
+        <!-- TAB 9: WHATSAPP BAILEYS QR, QUEUE & BROADCAST -->
         <!-- ============================================== -->
         <section id="tab-whatsapp" class="tab-pane hidden space-y-5 sm:space-y-6">
-          <div>
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">WhatsApp Baileys Web Integration</h2>
-            <p class="text-xs text-[#6d4b57] mt-0.5">Link your WhatsApp session to send automated order confirmations &amp; status updates.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">WhatsApp Automation &amp; Broadcast</h2>
+              <p class="text-xs text-[#6d4b57] mt-0.5">Automated order updates, UPI QR requests, queue controls, and Channel/Group broadcasts.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#ecd7df] shadow-2xs cursor-pointer text-xs">
+              <input type="checkbox" id="wa-auto-notify-toggle" checked onchange="toggleWhatsAppAutoNotify(this.checked)" class="w-4 h-4 accent-emerald-600">
+              <span class="font-bold text-[#330d1a]">Auto-Send Customer Notifications</span>
+            </label>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
@@ -701,45 +986,122 @@
                 </button>
               </div>
 
-              <div class="mt-4 p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="font-bold text-[#330d1a] flex items-center gap-1.5">
-                    <span>📬</span>
-                    <span>Offline Message Queue</span>
-                  </span>
-                  <span id="wa-queue-status-text" class="text-[#6d4b57] text-[11px] block mt-0.5">Checking queue status...</span>
+              <div class="mt-4 p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] text-left space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-bold text-[#330d1a]">📬 Offline Message Queue</span>
+                    <span id="wa-queue-status-text" class="text-[#6d4b57] text-[11px] block mt-0.5">Checking queue...</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="retryWhatsAppQueue()" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold cursor-pointer">Retry Now ▶</button>
+                    <button type="button" onclick="clearWhatsAppQueue()" class="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold cursor-pointer">Clear</button>
+                    <button type="button" onclick="loadWhatsAppQueueStatus()" class="px-2.5 py-1 bg-white border border-[#ecd7df] rounded-lg text-[11px] font-bold text-[#4a0920] cursor-pointer">🔄</button>
+                  </div>
                 </div>
-                <button type="button" onclick="loadWhatsAppQueueStatus()" class="self-start sm:self-auto px-3 py-1.5 bg-white border border-[#ecd7df] hover:border-[#7a0e32] rounded-lg text-[11px] font-bold text-[#4a0920] shadow-2xs cursor-pointer">
-                  Check Queue 🔄
-                </button>
               </div>
             </div>
 
-            <!-- Test Message Card -->
-            <div class="luxury-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
-              <div>
+            <!-- Test Message & Group/Channel Broadcast -->
+            <div class="space-y-5">
+              <div class="luxury-card rounded-3xl p-4 sm:p-6">
                 <h3 class="font-serif text-base font-bold text-[#330d1a] mb-1">Send Test Message</h3>
-                <p class="text-xs text-[#6d4b57] mb-4">Verify that your WhatsApp connection can dispatch messages properly, or queue them safely when offline.</p>
-
+                <p class="text-xs text-[#6d4b57] mb-3">Verify live WhatsApp message dispatching or queue safely offline.</p>
                 <form id="wa-test-form" class="space-y-3 text-xs">
                   <div>
                     <label class="block font-bold text-[#4a0920] uppercase mb-1">Recipient Phone Number *</label>
                     <input type="text" id="wa-test-phone" placeholder="e.g. 919876543210" required
-                      class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
+                      class="w-full px-4 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
                   </div>
                   <div>
                     <label class="block font-bold text-[#4a0920] uppercase mb-1">Message Content</label>
-                    <textarea id="wa-test-msg" rows="3" class="w-full px-4 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">🍫 Greetings from SnackzTin! This is a test WhatsApp message from your Admin Studio.</textarea>
+                    <textarea id="wa-test-msg" rows="2" class="w-full px-4 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">🍫 Greetings from SnackzTin! This is a test WhatsApp message from your Admin Studio.</textarea>
                   </div>
-                  <button type="submit" id="wa-test-submit-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-md cursor-pointer">
+                  <button type="submit" id="wa-test-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-md cursor-pointer">
                     Send WhatsApp Test Message ✉️
                   </button>
                 </form>
               </div>
 
-              <div class="mt-4 p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] text-[11px] text-[#6d4b57]">
-                💡 <b>How it works:</b> All WhatsApp notifications pass through a PostgreSQL queue. When connected, messages dispatch immediately; if offline, they auto-deliver upon reconnection.
+              <!-- Channel & Group Broadcast Card -->
+              <div class="luxury-card rounded-3xl p-4 sm:p-6 space-y-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-[#330d1a]">Broadcast to Channel / Group</h3>
+                    <p class="text-[11px] text-[#6d4b57]">Send a product poster or promo announcement directly via linked WhatsApp.</p>
+                  </div>
+                  <button type="button" onclick="loadWhatsAppGroups()" class="px-3 py-1.5 rounded-lg bg-[#fdf0f3] border border-[#ecd7df] text-[#4a0920] font-bold cursor-pointer">Load Groups 👥</button>
+                </div>
+                <select id="wa-broadcast-target" class="w-full px-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-semibold text-[#330d1a]">
+                  <option value="">-- Select Connected Group or Configured Channel --</option>
+                </select>
+                <div class="flex flex-wrap items-center gap-3">
+                  <input type="file" id="wa-broadcast-img" accept="image/*" class="max-w-full text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#7a0e32] file:text-white">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="wa-bcast-mode" value="photo" checked><span>Photo</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="wa-bcast-mode" value="document"><span>Uncompressed File</span></label>
+                </div>
+                <textarea id="wa-broadcast-caption" rows="2" placeholder="Write promotional caption with product link..."
+                  class="w-full px-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]"></textarea>
+                <button type="button" onclick="sendWhatsAppBroadcast()" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold cursor-pointer">
+                  📣 Send Broadcast Now
+                </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 10: ADMIN USERS MANAGEMENT -->
+        <!-- ============================================== -->
+        <section id="tab-users" class="tab-pane hidden space-y-5 sm:space-y-6">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Admin &amp; Portal Users</h2>
+            <p class="text-xs text-[#6d4b57] mt-0.5">Create new administrators, manage registered staff or customer accounts, and revoke access.</p>
+          </div>
+
+          <div class="luxury-card rounded-3xl p-4 sm:p-6">
+            <h3 class="font-serif text-sm font-bold text-[#330d1a] mb-3">Create New Admin / Portal User</h3>
+            <form id="create-admin-user-form" onsubmit="handleCreateAdminUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end text-xs">
+              <div>
+                <label class="block font-bold text-[#4a0920] uppercase mb-1">Full Name *</label>
+                <input type="text" id="new-user-name" required placeholder="e.g. Rahul Verma" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-[#4a0920] uppercase mb-1">Email *</label>
+                <input type="email" id="new-user-email" required placeholder="admin@snackztin.com" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-[#4a0920] uppercase mb-1">Phone</label>
+                <input type="text" id="new-user-phone" placeholder="9198..." class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+              </div>
+              <div>
+                <label class="block font-bold text-[#4a0920] uppercase mb-1">Password *</label>
+                <input type="password" id="new-user-password" required placeholder="Min 6 chars" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+              </div>
+              <div class="flex gap-2">
+                <select id="new-user-role" class="px-2.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-bold text-[#330d1a]">
+                  <option value="admin">Admin</option>
+                  <option value="customer">Customer</option>
+                </select>
+                <button type="submit" class="flex-1 py-2 px-3 rounded-xl luxury-btn-primary font-bold cursor-pointer">+ Add</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="admin-users-mobile-list" class="md:hidden space-y-3"></div>
+          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                  <tr>
+                    <th class="p-4">Name</th>
+                    <th class="p-4">Email / Phone</th>
+                    <th class="p-4">Role</th>
+                    <th class="p-4">Status</th>
+                    <th class="p-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table-body" class="divide-y divide-[#f8ebef]"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -782,7 +1144,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           <div>
             <label class="block font-bold text-[#4a0920] uppercase mb-1">Selling Price (₹) *</label>
             <input type="number" id="edit-prod-price" required placeholder="e.g. 599"
@@ -793,11 +1155,21 @@
             <input type="number" id="edit-prod-mrp" placeholder="e.g. 749"
               class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
           </div>
-          <div class="col-span-2 sm:col-span-1">
+          <div>
+            <label class="block font-bold text-[#4a0920] uppercase mb-1">Wholesale Cost (₹)</label>
+            <input type="number" id="edit-prod-wholesale" placeholder="e.g. 380" min="0"
+              class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
+          </div>
+          <div>
             <label class="block font-bold text-[#4a0920] uppercase mb-1">Recipe / Cocoa Spec</label>
             <input type="text" id="edit-prod-cocoa" placeholder="e.g. 70% Pure Cocoa"
               class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
           </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#4a0920] uppercase mb-1">Supplier / Vendor Name (Admin Only)</label>
+          <input type="text" id="edit-prod-supplier" placeholder="Optional supplier name for stock ledger..."
+            class="w-full px-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32]">
         </div>
 
         <div>
@@ -872,6 +1244,10 @@
             <input type="checkbox" id="edit-prod-bestseller" class="w-4 h-4 accent-[#7a0e32] rounded">
             <span class="font-bold text-[#4a0920]">Best Seller ⭐</span>
           </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="edit-prod-published" checked class="w-4 h-4 accent-emerald-600 rounded">
+            <span class="font-bold text-emerald-800">Published Live on Storefront 🌐</span>
+          </label>
         </div>
 
         <div class="pt-4 border-t border-[#f4dce3] flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
@@ -932,6 +1308,168 @@
     </div>
   </div>
 
+  <!-- PAYMENT & PARTIAL PAYMENT MODAL -->
+  <div id="payment-edit-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-4 sm:p-6 border border-[#f4dce3] shadow-2xl relative text-xs space-y-4">
+      <button onclick="closePaymentEditModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div>
+        <h3 class="font-serif text-lg font-bold text-[#330d1a]">💳 Payment &amp; Balance Control</h3>
+        <p id="pay-modal-order-ref" class="font-mono text-[#7a0e32] font-bold mt-0.5">#--</p>
+      </div>
+      <div class="p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] grid grid-cols-3 gap-2 text-center">
+        <div><span class="text-[10px] text-[#8d6673] block uppercase">Order Total</span><b id="pay-modal-total" class="text-sm text-[#330d1a]">₹0</b></div>
+        <div><span class="text-[10px] text-[#8d6673] block uppercase">Paid</span><b id="pay-modal-paid" class="text-sm text-emerald-700">₹0</b></div>
+        <div><span class="text-[10px] text-[#8d6673] block uppercase">Balance Due</span><b id="pay-modal-due" class="text-sm text-[#7a0e32]">₹0</b></div>
+      </div>
+      <form onsubmit="handleSavePaymentModal(event)" class="space-y-3">
+        <input type="hidden" id="pay-modal-order-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Status</label>
+            <select id="pay-modal-status" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-bold">
+              <option value="Pending">Pending</option>
+              <option value="Partial">Partial</option>
+              <option value="Paid">Paid</option>
+              <option value="COD">COD</option>
+              <option value="Failed">Failed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Method</label>
+            <select id="pay-modal-method" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-bold">
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="WhatsApp Order">WhatsApp Order</option>
+              <option value="Custom">Custom / Split</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#4a0920] uppercase mb-1">+ Add Partial / Full Installment Received (₹)</label>
+          <input type="number" id="pay-modal-add-amt" min="0" step="0.01" placeholder="Leave blank if setting total status directly"
+            class="w-full px-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+        </div>
+        <div>
+          <label class="block font-bold text-[#4a0920] uppercase mb-1">Note / Reference (Optional)</label>
+          <input type="text" id="pay-modal-note" placeholder="e.g. GPay UTR #1234" class="w-full px-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl">
+        </div>
+        <div id="pay-modal-history" class="space-y-1 max-h-28 overflow-y-auto"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl luxury-btn-primary font-bold cursor-pointer">Update Payment 💾</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPI QR & WHATSAPP PAYMENT REQUEST MODAL -->
+  <div id="upi-qr-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 border border-[#f4dce3] shadow-2xl relative text-center space-y-4 text-xs">
+      <button onclick="document.getElementById('upi-qr-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div>
+        <h3 class="font-serif text-lg font-bold text-[#330d1a]">📲 Exact-Amount UPI Payment Request</h3>
+        <p id="upi-modal-sub" class="text-[#7a0e32] font-mono font-bold mt-0.5">#--</p>
+      </div>
+      <div class="p-3 bg-[#fdf7f9] rounded-2xl border border-[#f0dce3] inline-block mx-auto">
+        <img id="upi-modal-qr-img" src="" alt="UPI QR" class="w-48 h-48 rounded-lg object-contain mx-auto">
+      </div>
+      <div>
+        <p class="text-[11px] text-[#6d4b57]">Exact Balance Due:</p>
+        <p id="upi-modal-amt" class="text-2xl font-extrabold text-[#330d1a]">₹0.00</p>
+        <p id="upi-modal-vpa" class="font-mono text-[11px] text-[#7a0e32] mt-0.5"></p>
+      </div>
+      <div class="space-y-2">
+        <button id="upi-modal-send-wa-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+          Send UPI QR &amp; 1-Tap Pay Link on WhatsApp 📲
+        </button>
+        <div class="flex gap-2">
+          <button id="upi-modal-copy-link-btn" type="button" class="flex-1 py-2 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">Copy Pay Link 📋</button>
+          <a id="upi-modal-open-link" href="#" target="_blank" class="flex-1 py-2 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-center">Open /pay Page ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERED WITH PENDING PAYMENT MODAL -->
+  <div id="delivered-upi-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 border border-amber-300 shadow-2xl relative space-y-4 text-xs text-center">
+      <button onclick="document.getElementById('delivered-upi-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-3xl">🎉💳</div>
+      <h3 class="font-serif text-lg font-bold text-[#330d1a]">Order Marked Delivered — Payment Balance Due</h3>
+      <p id="deliv-upi-desc" class="text-[#5c3d47]">This order still has an unpaid balance. Automated WhatsApp notification includes the exact-amount UPI QR if WhatsApp is connected.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+        <button id="deliv-send-qr-btn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">📲 Resend UPI QR Now</button>
+        <button id="deliv-mark-paid-btn" type="button" class="py-2.5 px-3 rounded-xl luxury-btn-primary font-bold cursor-pointer">✅ Mark Fully Paid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL CUSTOMER RECEIPT / TAX INVOICE MODAL -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-5 sm:p-7 border border-[#f4dce3] shadow-2xl relative text-xs">
+      <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="no-print absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div id="receipt-print-area" class="space-y-4"></div>
+      <div class="no-print flex flex-wrap gap-2 pt-4 mt-4 border-t border-[#f4dce3]">
+        <button onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#330d1a] text-white font-bold cursor-pointer">🖨️ Print / Save PDF</button>
+        <button id="receipt-send-wa-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">💬 Send Receipt on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER EDIT MODAL -->
+  <div id="order-edit-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-5 sm:p-6 border border-[#f4dce3] shadow-2xl relative text-xs space-y-4">
+      <button onclick="document.getElementById('order-edit-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <h3 class="font-serif text-lg font-bold text-[#330d1a]">✏️ Edit Order Details <span id="edit-order-num-label" class="font-mono text-[#7a0e32]"></span></h3>
+      <form onsubmit="handleSaveOrderEdit(event)" class="space-y-3">
+        <input type="hidden" id="edit-order-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold mb-1">Customer Name</label><input type="text" id="edit-ord-name" required class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Phone</label><input type="text" id="edit-ord-phone" required class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div class="col-span-2"><label class="block font-bold mb-1">Address</label><input type="text" id="edit-ord-addr" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">City</label><input type="text" id="edit-ord-city" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Pincode</label><input type="text" id="edit-ord-pin" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Courier Service</label><input type="text" id="edit-ord-courier" placeholder="DTDC / BlueDart" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Tracking Number</label><input type="text" id="edit-ord-tracking" placeholder="AWB..." class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Delivery Fee (₹)</label><input type="number" id="edit-ord-delivery" min="0" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div><label class="block font-bold mb-1">Discount (₹)</label><input type="number" id="edit-ord-discount" min="0" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+          <div class="col-span-2"><label class="block font-bold mb-1">Admin Remarks</label><input type="text" id="edit-ord-remarks" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl luxury-btn-primary font-bold cursor-pointer">Save Order Updates 💾</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- INVENTORY EDIT ALL VARIANTS STOCK MODAL -->
+  <div id="variant-stock-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 border border-[#f4dce3] shadow-2xl relative text-xs space-y-4">
+      <button onclick="document.getElementById('variant-stock-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div>
+        <h3 class="font-serif text-lg font-bold text-[#330d1a]">📋 Edit Pack Stock</h3>
+        <p id="vstock-prod-title" class="text-[#7a0e32] font-bold mt-0.5"></p>
+      </div>
+      <form onsubmit="handleSaveVariantStockModal(event)" class="space-y-3">
+        <input type="hidden" id="vstock-prod-id">
+        <div id="vstock-inputs-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl luxury-btn-primary font-bold cursor-pointer">Save Variant Stock 💾</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CATEGORY EDIT MODAL -->
+  <div id="cat-edit-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 border border-[#f4dce3] shadow-2xl relative text-xs space-y-4">
+      <button onclick="document.getElementById('cat-edit-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#fdf0f3] text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <h3 class="font-serif text-lg font-bold text-[#330d1a]">🏷️ Edit Category &amp; Subcategories</h3>
+      <form onsubmit="handleSaveCategoryEdit(event)" class="space-y-3">
+        <input type="hidden" id="edit-cat-id">
+        <div><label class="block font-bold mb-1">Category Name</label><input type="text" id="edit-cat-name" required class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+        <div><label class="block font-bold mb-1">Icon / Emoji</label><input type="text" id="edit-cat-icon" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+        <div><label class="block font-bold mb-1">Subcategories (comma separated)</label><input type="text" id="edit-cat-subcats" class="w-full px-3 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl luxury-btn-primary font-bold cursor-pointer">Save Category 💾</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ADMIN JAVASCRIPT LOGIC -->
   <script>
     let currentAdminUser = null;
@@ -940,6 +1478,11 @@
     let adminCategories = [];
     let activeDetailOrder = null;
     let currentStoreBrand = 'SnackzTin';
+    let currentStoreSettings = {};
+    let adminStatsCache = null;
+    let adminUsersList = [];
+    let isProductReorderMode = false;
+    let ledgerFilterMode = 'all';
     let waPollTimer = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1102,9 +1645,10 @@
       await Promise.all([
         loadStoreSettings(),
         loadAdminCategories(),
-        loadAdminStats(),
         loadAdminProducts(),
-        loadAdminOrders()
+        loadAdminOrders(),
+        loadAdminStats(),
+        loadAdminUsers()
       ]);
       pollWhatsAppStatus();
     }
@@ -1115,6 +1659,7 @@
         const res = await adminFetch('/api/settings');
         if (res.ok) {
           const s = await res.json();
+          currentStoreSettings = s;
           const brandName = s.brandName || s.brand_name || 'SnackzTin';
           currentStoreBrand = brandName;
 
@@ -1130,8 +1675,19 @@
           document.getElementById('setting-email').value = s.contactEmail || '';
           document.getElementById('setting-phone').value = s.contactPhone || '';
           document.getElementById('setting-announcement').value = s.announcementText || s.announcement_text || '';
-          document.getElementById('setting-min-free').value = s.minFreeShipping || 799;
-          document.getElementById('setting-delivery-fee').value = s.deliveryCharge || 60;
+          document.getElementById('setting-announcement-enabled').checked = s.announcementEnabled !== false;
+          document.getElementById('setting-hero-bg-enabled').checked = s.heroBackgroundEnabled !== false;
+          const heroUrl = s.heroBackgroundUrl || '/assets/hero-chocolates-bg.jpg';
+          document.getElementById('setting-hero-bg-url').value = heroUrl;
+          const heroImg = document.getElementById('admin-hero-preview-img');
+          if (heroImg) heroImg.src = formatMediaUrl(heroUrl);
+
+          document.getElementById('setting-min-free').value = s.minFreeShipping !== undefined ? s.minFreeShipping : 799;
+          document.getElementById('setting-delivery-fee').value = s.deliveryCharge !== undefined ? s.deliveryCharge : 60;
+          document.getElementById('setting-free-delivery-all').checked = Boolean(s.freeDeliveryForAll);
+          document.getElementById('setting-upi-id').value = s.upiId || s.upi_id || '';
+          document.getElementById('setting-wa-channel-url').value = s.whatsappChannelUrl || '';
+          document.getElementById('setting-wa-channel-jid').value = s.whatsappChannelJid || '';
 
           const logo = s.logoUrl || s.logo_url || '';
           document.getElementById('setting-logo-url').value = logo;
@@ -1140,6 +1696,33 @@
       } catch (err) {
         console.error('Error loading settings:', err);
       }
+    }
+
+    async function handleAdminHeroUpload(input) {
+      if (!input.files || !input.files.length) return;
+      const fd = new FormData();
+      fd.append('images', input.files[0]);
+      try {
+        const res = await adminFetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          document.getElementById('setting-hero-bg-url').value = data.url;
+          document.getElementById('admin-hero-preview-img').src = formatMediaUrl(data.url);
+          showAdminToast('Hero background uploaded! Click "Save All Changes".', 'success');
+        } else {
+          showAdminToast(data.error || 'Upload failed', 'error');
+        }
+      } catch (_) {
+        showAdminToast('Error uploading hero image', 'error');
+      }
+    }
+
+    function resetAdminHeroBg() {
+      const def = '/assets/hero-chocolates-bg.jpg';
+      document.getElementById('setting-hero-bg-url').value = def;
+      document.getElementById('setting-hero-bg-enabled').checked = true;
+      document.getElementById('admin-hero-preview-img').src = def;
+      showAdminToast('Reset to default floating chocolates artwork. Click Save.', 'info');
     }
 
     function updateAdminGlobalLogo(url) {
@@ -1228,8 +1811,15 @@
         contactEmail: document.getElementById('setting-email').value.trim(),
         contactPhone: document.getElementById('setting-phone').value.trim(),
         announcementText: document.getElementById('setting-announcement').value.trim(),
-        minFreeShipping: Number(document.getElementById('setting-min-free').value) || 799,
-        deliveryCharge: Number(document.getElementById('setting-delivery-fee').value) || 60
+        announcementEnabled: document.getElementById('setting-announcement-enabled').checked,
+        heroBackgroundEnabled: document.getElementById('setting-hero-bg-enabled').checked,
+        heroBackgroundUrl: document.getElementById('setting-hero-bg-url').value.trim(),
+        minFreeShipping: Number(document.getElementById('setting-min-free').value ?? 799),
+        deliveryCharge: Number(document.getElementById('setting-delivery-fee').value ?? 60),
+        freeDeliveryForAll: document.getElementById('setting-free-delivery-all').checked,
+        upiId: document.getElementById('setting-upi-id').value.trim(),
+        whatsappChannelUrl: document.getElementById('setting-wa-channel-url').value.trim(),
+        whatsappChannelJid: document.getElementById('setting-wa-channel-jid').value.trim()
       };
 
       try {
@@ -1240,8 +1830,9 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
+          currentStoreSettings = payload;
           currentStoreBrand = payload.brandName;
-          statusMsg.innerText = '✅ Saved successfully to PostgreSQL!';
+          statusMsg.innerText = '✅ All storefront settings saved & live!';
           document.getElementById('header-brand-title').innerText = payload.brandName;
           const drawerBrand = document.getElementById('drawer-brand-title');
           if (drawerBrand) drawerBrand.innerText = payload.brandName;
@@ -1268,10 +1859,48 @@
         const res = await adminFetch('/api/admin/stats');
         if (res.ok) {
           const stats = await res.json();
+          adminStatsCache = stats;
           document.getElementById('stat-revenue').innerText = `₹${Number(stats.revenue || 0).toLocaleString('en-IN')}`;
-          document.getElementById('stat-orders').innerText = stats.totalOrders || 0;
+          document.getElementById('stat-orders').innerText = `${stats.totalOrders || 0} / ${stats.activeOrders || 0}`;
+          const actSub = document.getElementById('stat-active-orders-sub');
+          if (actSub) actSub.innerText = `${stats.activeOrders || 0} active orders`;
+
+          const inv = stats.inventorySummary || {};
           document.getElementById('stat-products').innerText = stats.totalProducts || 0;
+          const prodSub = document.getElementById('stat-products-sub');
+          if (prodSub) prodSub.innerText = `${inv.publishedProducts || 0} live • ${inv.hiddenProducts || 0} hidden`;
           document.getElementById('stat-low-stock').innerText = stats.lowStockCount || 0;
+
+          const ps = stats.paymentSummary || {};
+          document.getElementById('stat-pay-pending-amt').innerText = `₹${Number(ps.pendingAmount || 0).toLocaleString('en-IN')}`;
+          document.getElementById('stat-pay-pending-cnt').innerText = `${ps.pendingCount || 0} orders due (${ps.partialCount || 0} partial)`;
+          document.getElementById('stat-pay-paid-amt').innerText = `₹${Number(ps.paidAmount || 0).toLocaleString('en-IN')}`;
+          document.getElementById('stat-pay-paid-cnt').innerText = `${ps.paidCount || 0} fully paid`;
+
+          document.getElementById('stat-stock-remaining').innerText = `${inv.remainingPieces || 0} pcs`;
+          document.getElementById('stat-stock-sold-sub').innerText = `${inv.soldPieces || 0} pcs sold (Total ${inv.totalPieces || 0})`;
+          document.getElementById('stat-hidden-items').innerText = `${inv.hiddenProducts || 0} items`;
+          document.getElementById('stat-hidden-pieces').innerText = `${inv.hiddenPieces || 0} pcs hidden incoming`;
+
+          const pmContainer = document.getElementById('analytics-payment-methods');
+          if (pmContainer && stats.paymentMethodBreakdown) {
+            pmContainer.innerHTML = Object.entries(stats.paymentMethodBreakdown).map(([method, d]) => `
+              <div class="p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3]">
+                <span class="text-[10px] font-bold text-[#8d6673] uppercase block truncate">${method}</span>
+                <b class="text-sm text-[#330d1a] block mt-0.5">₹${Number(d.amount || 0).toLocaleString('en-IN')}</b>
+                <span class="text-[10px] text-[#7a0e32] font-semibold">${d.count || 0} orders</span>
+              </div>
+            `).join('');
+          }
+
+          const scContainer = document.getElementById('analytics-status-pills');
+          if (scContainer && stats.statusCounts) {
+            scContainer.innerHTML = Object.entries(stats.statusCounts).map(([st, cnt]) => `
+              <button onclick="setOrderStatusFilter('${st}'); setActiveTab('tab-orders');" class="px-3 py-1.5 rounded-full bg-[#fdf7f9] hover:bg-[#fae2ea] border border-[#ecd7df] font-bold text-[#330d1a] cursor-pointer transition">
+                ${st}: <span class="text-[#7a0e32]">${cnt}</span>
+              </button>
+            `).join('');
+          }
 
           const list = document.getElementById('recent-orders-list');
           if (!stats.recentOrders || stats.recentOrders.length === 0) {
@@ -1314,17 +1943,69 @@
       }
     }
 
-    // 5. Products CRUD
+    // 5. Products CRUD (+ Unpublished, Reorder, Inventory, Stock Ledger, Wholesale)
     async function loadAdminProducts() {
       try {
-        const res = await adminFetch('/api/products');
+        const res = await adminFetch('/api/products?includeUnpublished=1');
         if (res.ok) {
           adminProducts = await res.json();
           renderAdminProductsTable(adminProducts);
           populateCategoryFilter();
+          renderInventoryTab();
+          renderStockLedgerTab();
+          renderWholesaleTab();
         }
       } catch (err) {
         console.error('Error loading products:', err);
+      }
+    }
+
+    function toggleProductReorderMode() {
+      isProductReorderMode = !isProductReorderMode;
+      const banner = document.getElementById('reorder-save-banner');
+      if (banner) banner.classList.toggle('hidden', !isProductReorderMode);
+      renderAdminProductsTable(adminProducts);
+    }
+
+    function moveProductPosition(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= adminProducts.length) return;
+      const tmp = adminProducts[idx];
+      adminProducts[idx] = adminProducts[targetIdx];
+      adminProducts[targetIdx] = tmp;
+      renderAdminProductsTable(adminProducts);
+    }
+
+    async function saveProductDisplayOrder() {
+      const orderIds = adminProducts.map(p => p.id);
+      const res = await adminFetch('/api/products/reorder/batch', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: orderIds })
+      });
+      if (res.ok) {
+        isProductReorderMode = false;
+        document.getElementById('reorder-save-banner')?.classList.add('hidden');
+        renderAdminProductsTable(adminProducts);
+        showAdminToast('Storefront display order saved!', 'success');
+      } else {
+        showAdminToast('Failed to save display order', 'error');
+      }
+    }
+
+    async function toggleProductPublished(id, nextState) {
+      try {
+        const res = await adminFetch(`/api/products/${id}/publish`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isPublished: nextState })
+        });
+        if (res.ok) {
+          await Promise.all([loadAdminProducts(), loadAdminStats()]);
+          showAdminToast(nextState ? 'Product published live to storefront 🌐' : 'Product moved to hidden incoming stock 📥', 'success');
+        }
+      } catch (_) {
+        showAdminToast('Error toggling visibility', 'error');
       }
     }
 
@@ -1339,38 +2020,48 @@
       }
 
       if (tbody) {
-        tbody.innerHTML = products.map(p => {
+        tbody.innerHTML = products.map((p, idx) => {
           const rawImg = (Array.isArray(p.images) && p.images[0]) || '';
           const img = formatMediaUrl(rawImg);
           const variants = p.variants || {};
+          const isPub = p.is_published !== false;
           const variantPills = Object.entries(variants).map(([k, qty]) => `
             <span class="inline-flex items-center gap-1 bg-[#fdf7f9] border border-[#ecd7df] px-2 py-0.5 rounded-lg text-[10px] font-mono">
               ${k}: <b class="${Number(qty) < 5 ? 'text-rose-700' : 'text-[#330d1a]'}">${qty}</b>
             </span>
           `).join(' ');
 
+          const reorderControls = isProductReorderMode ? `
+            <button onclick="moveProductPosition(${idx}, -1)" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold cursor-pointer">▲</button>
+            <button onclick="moveProductPosition(${idx}, 1)" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold cursor-pointer">▼</button>
+          ` : '';
+
           return `
-            <tr class="hover:bg-[#fdf7f9] transition-colors">
+            <tr class="hover:bg-[#fdf7f9] transition-colors ${!isPub ? 'bg-indigo-50/40' : ''}">
               <td class="p-4 flex items-center gap-3">
                 <img src="${img}" onerror="this.src='https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80'" class="w-12 h-12 rounded-xl object-cover bg-[#f4eaee] border border-[#f0dce3] shrink-0">
                 <div class="min-w-0">
-                  <span class="font-bold text-[#330d1a] block text-xs">${p.title}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-[#330d1a] text-xs">${p.title}</span>
+                    ${!isPub ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-bold">HIDDEN</span>' : ''}
+                  </div>
                   <span class="text-[10px] text-[#7a0e32] font-semibold">${p.cocoa_percentage || ''}</span>
                 </div>
               </td>
               <td class="p-4 text-[#5c3d47]">${p.category}</td>
-              <td class="p-4 font-bold text-[#330d1a]">₹${p.price}</td>
+              <td class="p-4">
+                <span class="font-bold text-[#330d1a] block">₹${p.price}</span>
+                ${Number(p.wholesale_price) > 0 ? `<span class="text-[10px] text-emerald-700 font-semibold">Cost: ₹${p.wholesale_price}</span>` : '<span class="text-[10px] text-amber-700">No wholesale cost</span>'}
+              </td>
               <td class="p-4 space-y-1">${variantPills}</td>
-              <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
-                <a href="/product/${p.id}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold transition-colors" title="Preview product">
-                  <span>Preview</span><span>👁️</span>
-                </a>
-                <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] hover:bg-[#fae2ea] text-[#4a0920] border border-[#ecd7df] font-bold transition-colors cursor-pointer">
-                  Edit ✏️
+              <td class="p-4 text-right space-x-1 whitespace-nowrap">
+                ${reorderControls}
+                <button onclick="toggleProductPublished('${p.id}', ${!isPub})" class="px-2 py-1 rounded-lg ${isPub ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200'} border font-bold cursor-pointer">
+                  ${isPub ? 'Hide' : 'Publish 🌐'}
                 </button>
-                <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors cursor-pointer">
-                  Delete 🗑️
-                </button>
+                <a href="/product/${p.id}" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">👁️</a>
+                <button onclick="editProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-[#fdf0f3] hover:bg-[#fae2ea] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">Edit ✏️</button>
+                <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">🗑️</button>
               </td>
             </tr>
           `;
@@ -1378,9 +2069,10 @@
       }
 
       if (mobileList) {
-        mobileList.innerHTML = products.map(p => {
+        mobileList.innerHTML = products.map((p, idx) => {
           const rawImg = (Array.isArray(p.images) && p.images[0]) || '';
           const img = formatMediaUrl(rawImg);
+          const isPub = p.is_published !== false;
           const variants = p.variants || {};
           const variantPills = Object.entries(variants).map(([k, qty]) => `
             <span class="inline-flex items-center gap-1 bg-[#fdf7f9] border border-[#ecd7df] px-2 py-0.5 rounded-lg text-[10px] font-mono">
@@ -1389,23 +2081,24 @@
           `).join('');
 
           return `
-            <div class="luxury-card rounded-2xl p-3.5 space-y-3">
+            <div class="luxury-card rounded-2xl p-3.5 space-y-3 ${!isPub ? 'border-indigo-300 bg-indigo-50/30' : ''}">
               <div class="flex items-start gap-3">
                 <img src="${img}" onerror="this.src='https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80'" class="w-16 h-16 rounded-xl object-cover bg-[#f4eaee] border border-[#f0dce3] shrink-0">
                 <div class="flex-1 min-w-0">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#7a0e32] block truncate">${p.category}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#7a0e32] block truncate">${p.category} ${!isPub ? '• HIDDEN' : ''}</span>
                   <h4 class="font-bold text-[#330d1a] text-xs leading-snug line-clamp-2 mt-0.5">${p.title}</h4>
                   <div class="flex items-center gap-2 mt-1">
                     <span class="font-extrabold text-[#2b0f18] text-sm">₹${p.price}</span>
-                    ${Number(p.mrp) > Number(p.price) ? `<span class="text-[11px] text-slate-400 line-through">₹${p.mrp}</span>` : ''}
+                    ${Number(p.wholesale_price) > 0 ? `<span class="text-[10px] text-emerald-700 font-bold">Cost ₹${p.wholesale_price}</span>` : ''}
                   </div>
                 </div>
               </div>
               <div class="flex flex-wrap gap-1.5">${variantPills}</div>
-              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#f4dce3]">
-                <a href="/product/${p.id}" target="_blank" class="py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px] text-center">Preview 👁️</a>
-                <button onclick="editProduct('${p.id}')" class="py-1.5 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">Edit ✏️</button>
-                <button onclick="deleteProduct('${p.id}')" class="py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Delete 🗑️</button>
+              <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-[#f4dce3]">
+                <button onclick="toggleProductPublished('${p.id}', ${!isPub})" class="py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-[10px] cursor-pointer">${isPub ? 'Hide' : 'Live'}</button>
+                <a href="/product/${p.id}" target="_blank" class="py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10px] text-center">View</a>
+                <button onclick="editProduct('${p.id}')" class="py-1.5 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[10px] cursor-pointer">Edit ✏️</button>
+                <button onclick="deleteProduct('${p.id}')" class="py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer">Del 🗑️</button>
               </div>
             </div>
           `;
@@ -1445,8 +2138,9 @@
               <td class="p-4 text-xl">${cat.icon || '🍫'}</td>
               <td class="p-4 font-bold text-[#330d1a]">${cat.name}</td>
               <td class="p-4 text-[#6d4b57]">${subcats || '<span class="text-[#8d6673] italic">None</span>'}</td>
-              <td class="p-4 text-right">
-                <button onclick="deleteCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors cursor-pointer">
+              <td class="p-4 text-right space-x-1">
+                <button onclick="openCategoryEditModal('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">Edit ✏️</button>
+                <button onclick="deleteCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors cursor-pointer">
                   Delete 🗑️
                 </button>
               </td>
@@ -1673,15 +2367,48 @@
       if (btn) btn.classList.add('hidden');
     }
 
-    function openProductEditModal() {
+    function openCategoryEditModal(id) {
+      const cat = adminCategories.find(c => c.id === id);
+      if (!cat) return;
+      document.getElementById('edit-cat-id').value = cat.id;
+      document.getElementById('edit-cat-name').value = cat.name || '';
+      document.getElementById('edit-cat-icon').value = cat.icon || '🍫';
+      document.getElementById('edit-cat-subcats').value = Array.isArray(cat.subcategories) ? cat.subcategories.join(', ') : '';
+      document.getElementById('cat-edit-modal').classList.remove('hidden');
+    }
+
+    async function handleSaveCategoryEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-cat-id').value;
+      const name = document.getElementById('edit-cat-name').value.trim();
+      const icon = document.getElementById('edit-cat-icon').value.trim() || '🍫';
+      const subRaw = document.getElementById('edit-cat-subcats').value.trim();
+      const subcategories = subRaw ? subRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const res = await adminFetch(`/api/categories/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, icon, subcategories })
+      });
+      if (res.ok) {
+        document.getElementById('cat-edit-modal').classList.add('hidden');
+        await loadAdminCategories();
+        showAdminToast('Category updated!', 'success');
+      } else {
+        showAdminToast('Failed to update category', 'error');
+      }
+    }
+
+    function openProductEditModal(incomingHidden = false) {
       document.getElementById('edit-prod-id').value = '';
       document.getElementById('edit-prod-dietary').value = '100% Vegetarian (Eggless)';
       document.getElementById('edit-prod-shelflife').value = '6 Months';
       document.getElementById('edit-prod-subcat').value = '';
-      document.getElementById('prod-modal-heading').innerText = 'Add New Product';
+      document.getElementById('prod-modal-heading').innerText = incomingHidden ? 'Add Incoming Stock Batch (Hidden)' : 'Add New Product';
       document.getElementById('edit-prod-title').value = '';
       document.getElementById('edit-prod-price').value = '';
       document.getElementById('edit-prod-mrp').value = '';
+      document.getElementById('edit-prod-wholesale').value = '';
+      document.getElementById('edit-prod-supplier').value = '';
       document.getElementById('edit-prod-cocoa').value = '100% Pure Cocoa Butter';
       document.getElementById('edit-prod-desc').value = '';
       document.getElementById('edit-prod-ingredients').value = '';
@@ -1689,6 +2416,7 @@
       renderVariantsEditor({ 'Standard Pack': 20, 'Large Pack': 15 });
       document.getElementById('edit-prod-featured').checked = false;
       document.getElementById('edit-prod-bestseller').checked = false;
+      document.getElementById('edit-prod-published').checked = !incomingHidden;
       document.getElementById('product-modal-dialog').classList.remove('hidden');
     }
 
@@ -1705,6 +2433,8 @@
       document.getElementById('edit-prod-category').value = p.category;
       document.getElementById('edit-prod-price').value = p.price;
       document.getElementById('edit-prod-mrp').value = p.mrp || '';
+      document.getElementById('edit-prod-wholesale').value = p.wholesale_price || '';
+      document.getElementById('edit-prod-supplier').value = p.supplier || '';
       document.getElementById('edit-prod-cocoa').value = p.cocoa_percentage || '';
       document.getElementById('edit-prod-desc').value = p.description || '';
       document.getElementById('edit-prod-ingredients').value = p.ingredients || '';
@@ -1722,6 +2452,7 @@
       renderVariantsEditor(p.variants || {});
       document.getElementById('edit-prod-featured').checked = !!p.featured;
       document.getElementById('edit-prod-bestseller').checked = !!p.best_seller;
+      document.getElementById('edit-prod-published').checked = p.is_published !== false;
       document.getElementById('product-modal-dialog').classList.remove('hidden');
     }
 
@@ -1779,6 +2510,9 @@
 
         const payload = {
           title, category, subCategory, price, mrp, cocoaPercentage,
+          wholesalePrice: Number(document.getElementById('edit-prod-wholesale').value || 0),
+          supplier: document.getElementById('edit-prod-supplier').value.trim(),
+          isPublished: document.getElementById('edit-prod-published').checked,
           dietary, shelfLife, description, ingredients,
           images: imagesArr,
           variants,
@@ -1825,13 +2559,274 @@
       }
     }
 
-    // 6. Orders Management
+    // 6. Inventory, Stock Ledger, Wholesale & Orders Management
+    function getSoldCountMap() {
+      const map = {};
+      for (const o of adminOrders) {
+        if (String(o.order_status || '').toLowerCase() === 'cancelled') continue;
+        for (const it of (Array.isArray(o.items) ? o.items : [])) {
+          const pid = it.id || it.product_id || it.productId;
+          if (pid) map[pid] = (map[pid] || 0) + (Number(it.quantity) || 1);
+        }
+      }
+      return map;
+    }
+
+    function renderInventoryTab() {
+      const tbody = document.getElementById('inventory-table-body');
+      const mobile = document.getElementById('inventory-mobile-list');
+      if (!tbody && !mobile) return;
+      const filter = document.getElementById('inventory-stock-filter')?.value || 'all';
+      const rows = adminProducts.filter(p => {
+        const vals = Object.values(p.variants || {}).map(v => Number(v) || 0);
+        const total = vals.reduce((s, v) => s + v, 0);
+        if (filter === 'low') return vals.some(v => v < 5);
+        if (filter === 'out') return total === 0 || vals.some(v => v === 0);
+        return true;
+      });
+      if (!rows.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-[#8d6673]">No matching inventory records.</td></tr>';
+        if (mobile) mobile.innerHTML = '<div class="luxury-card rounded-2xl p-6 text-center text-xs text-[#8d6673]">No matching inventory records.</div>';
+        return;
+      }
+      if (tbody) {
+        tbody.innerHTML = rows.map(p => {
+          const vars = p.variants || {};
+          const total = Object.values(vars).reduce((s, v) => s + (Number(v) || 0), 0);
+          const pills = Object.entries(vars).map(([k, q]) => `<span class="inline-block px-2 py-0.5 rounded-lg border text-[10px] font-mono ${Number(q) < 5 ? 'bg-rose-50 border-rose-200 text-rose-800 font-bold' : 'bg-[#fdf7f9] border-[#ecd7df]'}">${k}: ${q}</span>`).join(' ');
+          return `
+            <tr class="hover:bg-[#fdf7f9]">
+              <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
+              <td class="p-4 text-[#6d4b57]">${p.category}</td>
+              <td class="p-4 space-x-1">${pills}</td>
+              <td class="p-4 font-extrabold ${total < 5 ? 'text-rose-700' : 'text-emerald-700'}">${total} pcs</td>
+              <td class="p-4 text-right"><button onclick="openVariantStockModal('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Edit Stock 📋</button></td>
+            </tr>`;
+        }).join('');
+      }
+      if (mobile) {
+        mobile.innerHTML = rows.map(p => {
+          const vars = p.variants || {};
+          const total = Object.values(vars).reduce((s, v) => s + (Number(v) || 0), 0);
+          return `
+            <div class="luxury-card rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between gap-2"><b class="text-[#330d1a]">${p.title}</b><span class="font-bold ${total < 5 ? 'text-rose-700' : 'text-emerald-700'}">${total} pcs</span></div>
+              <div class="flex flex-wrap gap-1">${Object.entries(vars).map(([k, q]) => `<span class="px-2 py-0.5 rounded bg-[#fdf7f9] border border-[#ecd7df] text-[10px] font-mono">${k}: ${q}</span>`).join('')}</div>
+              <button onclick="openVariantStockModal('${p.id}')" class="w-full py-1.5 rounded-xl luxury-btn-primary font-bold text-[11px] cursor-pointer">Edit Pack Stock 📋</button>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function openVariantStockModal(prodId) {
+      const p = adminProducts.find(x => x.id === prodId);
+      if (!p) return;
+      document.getElementById('vstock-prod-id').value = p.id;
+      document.getElementById('vstock-prod-title').innerText = p.title;
+      const vars = p.variants || {};
+      document.getElementById('vstock-inputs-list').innerHTML = Object.entries(vars).map(([k, q]) => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#fdf7f9] border border-[#ecd7df]">
+          <span class="font-bold text-[#330d1a]">${k}</span>
+          <input type="number" min="0" data-variant="${k}" value="${Number(q) || 0}" class="vstock-qty-input w-24 px-3 py-1.5 bg-white border border-[#ecd7df] rounded-lg text-center font-bold">
+        </div>
+      `).join('');
+      document.getElementById('variant-stock-modal').classList.remove('hidden');
+    }
+
+    async function handleSaveVariantStockModal(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('vstock-prod-id').value;
+      const variants = {};
+      document.querySelectorAll('.vstock-qty-input').forEach(inp => {
+        variants[inp.getAttribute('data-variant')] = Math.max(0, Number(inp.value) || 0);
+      });
+      const res = await adminFetch(`/api/products/${prodId}/variants-stock`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ variants })
+      });
+      if (res.ok) {
+        document.getElementById('variant-stock-modal').classList.add('hidden');
+        await Promise.all([loadAdminProducts(), loadAdminStats()]);
+        showAdminToast('Pack stock counts updated!', 'success');
+      } else {
+        showAdminToast('Failed updating stock', 'error');
+      }
+    }
+
+    function setLedgerFilter(mode) {
+      ledgerFilterMode = mode;
+      document.querySelectorAll('.ledger-filter-btn').forEach(b => {
+        const active = b.getAttribute('data-filter') === mode;
+        b.className = `ledger-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${active ? 'bg-[#7a0e32] text-white' : 'bg-white border border-[#ecd7df] text-[#4a0920]'}`;
+      });
+      renderStockLedgerTab();
+    }
+
+    function renderStockLedgerTab() {
+      const tbody = document.getElementById('stock-ledger-table-body');
+      const mobile = document.getElementById('stock-ledger-mobile-list');
+      if (!tbody && !mobile) return;
+      const soldMap = getSoldCountMap();
+      let totalOrig = 0, hiddenPieces = 0, soldPieces = 0, remainingPieces = 0;
+
+      const enriched = adminProducts.map(p => {
+        const rem = Object.values(p.variants || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+        const sold = soldMap[p.id] || 0;
+        const orig = rem + sold;
+        const isPub = p.is_published !== false;
+        totalOrig += orig; soldPieces += sold; remainingPieces += rem;
+        if (!isPub) hiddenPieces += rem;
+        return { ...p, rem, sold, orig, isPub };
+      });
+
+      document.getElementById('ledger-total-pieces').innerText = totalOrig;
+      document.getElementById('ledger-hidden-pieces').innerText = hiddenPieces;
+      document.getElementById('ledger-sold-pieces').innerText = soldPieces;
+      document.getElementById('ledger-remaining-pieces').innerText = remainingPieces;
+
+      const filtered = enriched.filter(p => ledgerFilterMode === 'all' ? true : (ledgerFilterMode === 'hidden' ? !p.isPub : p.isPub));
+      if (!filtered.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-[#8d6673]">No matching stock ledger entries.</td></tr>';
+        if (mobile) mobile.innerHTML = '<div class="luxury-card rounded-2xl p-6 text-center text-xs text-[#8d6673]">No matching stock ledger entries.</div>';
+        return;
+      }
+      if (tbody) {
+        tbody.innerHTML = filtered.map(p => `
+          <tr class="hover:bg-[#fdf7f9]">
+            <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
+            <td class="p-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.isPub ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-indigo-100 text-indigo-800 border border-indigo-200'}">${p.isPub ? 'Live Storefront' : 'Hidden Incoming'}</span>
+              ${p.supplier ? `<span class="block text-[10px] text-[#6d4b57] mt-0.5">${p.supplier}</span>` : ''}
+            </td>
+            <td class="p-4 font-semibold">${p.orig}</td>
+            <td class="p-4 text-emerald-700 font-bold">${p.sold}</td>
+            <td class="p-4 text-[#7a0e32] font-extrabold">${p.rem}</td>
+            <td class="p-4 text-right space-x-1">
+              <button onclick="toggleProductPublished('${p.id}', ${!p.isPub})" class="px-2.5 py-1 rounded-lg ${p.isPub ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-600 text-white border-indigo-600'} border font-bold text-[11px] cursor-pointer">${p.isPub ? 'Hide' : 'Publish Live 🌐'}</button>
+              <button onclick="openVariantStockModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">Stock</button>
+            </td>
+          </tr>`).join('');
+      }
+      if (mobile) {
+        mobile.innerHTML = filtered.map(p => `
+          <div class="luxury-card rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between gap-2"><b class="text-[#330d1a]">${p.title}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.isPub ? 'bg-emerald-50 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">${p.isPub ? 'Live' : 'Hidden'}</span></div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-[#fdf7f9] p-2 rounded-xl"><div>Orig: <b>${p.orig}</b></div><div>Sold: <b class="text-emerald-700">${p.sold}</b></div><div>Rem: <b class="text-[#7a0e32]">${p.rem}</b></div></div>
+            <div class="flex gap-2">
+              <button onclick="toggleProductPublished('${p.id}', ${!p.isPub})" class="flex-1 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px] cursor-pointer">${p.isPub ? 'Move to Hidden' : 'Publish Live'}</button>
+              <button onclick="openVariantStockModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">Stock</button>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function renderWholesaleTab() {
+      const tbody = document.getElementById('wholesale-table-body');
+      const mobile = document.getElementById('wholesale-mobile-list');
+      if (!tbody && !mobile) return;
+      const soldMap = getSoldCountMap();
+      let realizedProfit = 0, potentialProfit = 0, realizedCost = 0, missingCost = 0;
+
+      for (const p of adminProducts) {
+        const rem = Object.values(p.variants || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+        const sold = soldMap[p.id] || 0;
+        const sp = Number(p.price) || 0;
+        const cp = Number(p.wholesale_price) || 0;
+        if (cp <= 0) { missingCost++; continue; }
+        realizedCost += sold * cp;
+        realizedProfit += sold * (sp - cp);
+        potentialProfit += rem * (sp - cp);
+      }
+      document.getElementById('wh-realized-profit').innerText = `₹${realizedProfit.toLocaleString('en-IN')}`;
+      document.getElementById('wh-potential-profit').innerText = `₹${potentialProfit.toLocaleString('en-IN')}`;
+      document.getElementById('wh-realized-cost').innerText = `₹${realizedCost.toLocaleString('en-IN')}`;
+      document.getElementById('wh-missing-cost').innerText = missingCost;
+
+      if (tbody) {
+        tbody.innerHTML = adminProducts.map(p => {
+          const sold = soldMap[p.id] || 0;
+          const sp = Number(p.price) || 0;
+          const cp = Number(p.wholesale_price) || 0;
+          const unitProfit = cp > 0 ? (sp - cp) : 0;
+          const margin = cp > 0 && sp > 0 ? Math.round(((sp - cp) / sp) * 100) : 0;
+          return `
+            <tr class="hover:bg-[#fdf7f9]">
+              <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
+              <td class="p-4 font-bold">₹${sp}</td>
+              <td class="p-4"><input type="number" min="0" id="wh-cost-${p.id}" value="${cp || ''}" placeholder="Enter cost" class="w-24 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg font-bold"></td>
+              <td class="p-4"><input type="text" id="wh-sup-${p.id}" value="${p.supplier || ''}" placeholder="Supplier" class="w-28 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg"></td>
+              <td class="p-4">${cp > 0 ? `<span class="text-emerald-700 font-bold">+₹${unitProfit}/unit (${margin}%)</span><span class="block text-[10px] text-[#6d4b57]">Sold: ${sold} (₹${sold * unitProfit})</span>` : '<span class="text-amber-700 font-semibold">Set wholesale cost</span>'}</td>
+              <td class="p-4 text-right"><button onclick="saveInlineWholesale('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Save 💾</button></td>
+            </tr>`;
+        }).join('');
+      }
+      if (mobile) {
+        mobile.innerHTML = adminProducts.map(p => {
+          const sp = Number(p.price) || 0;
+          const cp = Number(p.wholesale_price) || 0;
+          return `
+            <div class="luxury-card rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between gap-2"><b class="text-[#330d1a]">${p.title}</b><span class="font-bold">SP: ₹${sp}</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" min="0" id="wh-m-cost-${p.id}" value="${cp || ''}" placeholder="Cost ₹" class="px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg font-bold">
+                <input type="text" id="wh-m-sup-${p.id}" value="${p.supplier || ''}" placeholder="Supplier" class="px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg">
+              </div>
+              <button onclick="saveInlineWholesale('${p.id}', true)" class="w-full py-1.5 rounded-xl luxury-btn-primary font-bold text-[11px] cursor-pointer">Save Wholesale Cost 💾</button>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    async function saveInlineWholesale(prodId, fromMobile = false) {
+      const costVal = Number(document.getElementById(fromMobile ? `wh-m-cost-${prodId}` : `wh-cost-${prodId}`).value || 0);
+      const supVal = document.getElementById(fromMobile ? `wh-m-sup-${prodId}` : `wh-sup-${prodId}`).value.trim();
+      const res = await adminFetch(`/api/products/${prodId}/wholesale`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wholesalePrice: costVal, supplier: supVal })
+      });
+      if (res.ok) {
+        await Promise.all([loadAdminProducts(), loadAdminStats()]);
+        showAdminToast('Wholesale cost & supplier updated!', 'success');
+      } else {
+        showAdminToast('Failed updating wholesale cost', 'error');
+      }
+    }
+
+    // CSV Helpers
+    function downloadCsvFile(filename, headers, rows) {
+      const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.map(escape).join(','), ...rows.map(r => r.map(escape).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+    function exportProductsCsv() {
+      downloadCsvFile('snackztin-products.csv', ['ID','Title','Category','Price','MRP','WholesaleCost','Published','Supplier','Variants'], adminProducts.map(p => [p.id, p.title, p.category, p.price, p.mrp, p.wholesale_price || 0, p.is_published !== false, p.supplier || '', JSON.stringify(p.variants || {})]));
+    }
+    function exportInventoryCsv() {
+      downloadCsvFile('snackztin-inventory.csv', ['ID','Title','Category','TotalStock','Variants'], adminProducts.map(p => [p.id, p.title, p.category, Object.values(p.variants || {}).reduce((s,v)=>s+(Number(v)||0),0), JSON.stringify(p.variants || {})]));
+    }
+    function exportStockLedgerCsv() {
+      const soldMap = getSoldCountMap();
+      downloadCsvFile('snackztin-stock-ledger.csv', ['ID','Title','Status','Supplier','Original','Sold','Remaining'], adminProducts.map(p => { const rem = Object.values(p.variants||{}).reduce((s,v)=>s+(Number(v)||0),0); const sold = soldMap[p.id]||0; return [p.id, p.title, p.is_published !== false ? 'Live' : 'Hidden', p.supplier || '', rem+sold, sold, rem]; }));
+    }
+    function exportOrdersCsv() {
+      downloadCsvFile('snackztin-orders.csv', ['OrderNumber','Date','Customer','Phone','City','Total','PaidAmount','PaymentStatus','PaymentMethod','OrderStatus'], adminOrders.map(o => [o.order_number, o.created_at, o.customer?.name||'', o.customer?.phone||'', o.customer?.city||'', o.total_amount, o.paid_amount||0, o.payment_status, o.payment_method, o.order_status]));
+    }
+
+    // Orders Management
     async function loadAdminOrders(manual = false) {
       try {
         const res = await adminFetch('/api/orders');
         if (res.ok) {
           adminOrders = await res.json();
           filterAndRenderOrders();
+          renderStockLedgerTab();
+          renderWholesaleTab();
           if (manual) showAdminToast('Orders refreshed', 'success');
         }
       } catch (err) {
@@ -1839,17 +2834,33 @@
       }
     }
 
+    function setOrderStatusFilter(statusVal) {
+      const input = document.getElementById('order-status-filter');
+      if (input) input.value = statusVal;
+      document.querySelectorAll('#order-status-pills .order-status-pill').forEach(btn => {
+        const active = btn.getAttribute('data-status') === statusVal;
+        btn.className = `order-status-pill px-3 py-1.5 rounded-full cursor-pointer ${active ? 'bg-[#7a0e32] text-white' : 'bg-white border border-[#ecd7df] text-[#4a0920]'}`;
+      });
+      filterAndRenderOrders();
+    }
+
     function filterAndRenderOrders() {
-      const statusVal = document.getElementById('order-status-filter')?.value || 'All';
+      const statusVal = document.getElementById('order-status-filter')?.value || 'Active';
+      const payVal = document.getElementById('order-payment-filter')?.value || 'All';
       const searchVal = (document.getElementById('order-search-input')?.value || '').toLowerCase().trim();
 
       const filtered = adminOrders.filter(o => {
-        const matchesStatus = statusVal === 'All' || o.order_status === statusVal;
+        const st = o.order_status || 'Pending';
+        const matchesStatus = statusVal === 'All'
+          ? true
+          : (statusVal === 'Active' ? (st !== 'Cancelled' && st !== 'Delivered') : st === statusVal);
+        const pStat = String(o.payment_status || 'Pending').toLowerCase();
+        const matchesPay = payVal === 'All' ? true : (payVal === 'Paid' ? pStat === 'paid' : pStat !== 'paid');
         const custName = (o.customer?.name || '').toLowerCase();
         const custPhone = (o.customer?.phone || '').toLowerCase();
         const ordNum = (o.order_number || '').toLowerCase();
         const matchesSearch = !searchVal || custName.includes(searchVal) || custPhone.includes(searchVal) || ordNum.includes(searchVal);
-        return matchesStatus && matchesSearch;
+        return matchesStatus && matchesPay && matchesSearch;
       });
       renderAdminOrdersTable(filtered);
     }
@@ -1864,33 +2875,62 @@
         return;
       }
 
-      const statusOptions = ['Pending', 'Confirmed', 'Packing in Cold Box', 'Shipped', 'Delivered', 'Cancelled'];
+      const statusOptions = ['Pending', 'Confirmed', 'Processing', 'Packing in Cold Box', 'Shipped', 'Delivered', 'Cancelled'];
       const buildOptions = (cur) => statusOptions.map(st => `<option value="${st}" ${cur === st ? 'selected' : ''}>${st}</option>`).join('');
+
+      const formatPayCell = (o) => {
+        const tot = Number(o.total_amount) || 0;
+        const pStat = String(o.payment_status || 'Pending');
+        const isPaid = pStat.toLowerCase() === 'paid';
+        const paid = isPaid ? tot : (Number(o.paid_amount) || 0);
+        const bal = Math.max(0, +(tot - paid).toFixed(2));
+        const badgeCls = isPaid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (paid > 0 ? 'bg-indigo-50 text-indigo-800 border-indigo-200' : 'bg-amber-50 text-amber-800 border-amber-200');
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-[#330d1a]">₹${tot}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${pStat}</span>
+            </div>
+            <span class="block text-[10px] text-[#6d4b57]">${o.payment_method || 'WhatsApp'} • ${bal > 0 ? `Due: ₹${bal}` : 'Settled'}</span>
+          </div>`;
+      };
 
       if (tbody) {
         tbody.innerHTML = orders.map(o => {
           const custName = o.customer?.name || 'Customer';
           const custPhone = o.customer?.phone || '';
           const itemsSummary = Array.isArray(o.items) ? o.items.map(it => `${it.title} (${it.quantity})`).join(', ') : '';
+          const courierText = o.courier_name || o.tracking_number ? `${o.courier_name || ''} ${o.tracking_number || ''}`.trim() : '';
 
           return `
             <tr class="hover:bg-[#fdf7f9]">
-              <td class="p-4 font-mono font-bold text-[#330d1a]">#${o.order_number}</td>
+              <td class="p-4">
+                <span class="font-mono font-bold text-[#330d1a] block">#${o.order_number}</span>
+                <span class="text-[10px] text-[#8d6673]">${new Date(o.created_at || Date.now()).toLocaleDateString('en-IN')}</span>
+              </td>
               <td class="p-4">
                 <span class="font-bold text-[#330d1a] block">${custName}</span>
                 <span class="text-[#6d4b57] font-mono text-[11px]">${custPhone}</span>
               </td>
-              <td class="p-4 max-w-xs truncate text-[#5c3d47]">${itemsSummary}</td>
-              <td class="p-4 font-bold text-[#330d1a]">₹${o.total_amount}</td>
+              <td class="p-4 max-w-xs">
+                <p class="truncate text-[#5c3d47]">${itemsSummary}</p>
+                ${courierText ? `<span class="text-[10px] text-indigo-700 font-semibold block">🚛 ${courierText}</span>` : ''}
+              </td>
+              <td class="p-4">${formatPayCell(o)}</td>
               <td class="p-4">
-                <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-[#fdf7f9] border border-[#ecd7df] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-[#fdf7f9] border border-[#ecd7df] rounded-lg px-2 py-1.5 text-xs font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
                   ${buildOptions(o.order_status)}
                 </select>
               </td>
-              <td class="p-4 text-right">
-                <button onclick="viewOrderDetails('${o.id}')" class="px-3 py-1 rounded-lg bg-[#fdf0f3] hover:bg-[#fae2ea] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">
-                  Details 🔍
-                </button>
+              <td class="p-4 text-right whitespace-nowrap">
+                <div class="inline-flex flex-wrap justify-end gap-1">
+                  <button onclick="openPaymentEditModal('${o.id}')" title="Manage Payment" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] cursor-pointer">💳 Pay</button>
+                  <button onclick="openUpiQrModal('${o.id}')" title="UPI Payment Request QR" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-[11px] cursor-pointer">📲 QR</button>
+                  <button onclick="openReceiptModal('${o.id}')" title="Print / Send Receipt" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] cursor-pointer">🧾</button>
+                  <button onclick="openOrderEditModal('${o.id}')" title="Edit Order" class="px-2 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">✏️</button>
+                  <button onclick="viewOrderDetails('${o.id}')" title="Details" class="px-2 py-1 rounded-lg bg-white text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">🔍</button>
+                  <button onclick="deleteAdminOrder('${o.id}', '${o.order_number}')" title="Delete Order" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">🗑️</button>
+                </div>
               </td>
             </tr>
           `;
@@ -1905,22 +2945,23 @@
 
           return `
             <div class="luxury-card rounded-2xl p-3.5 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#f4dce3]">
-                <span class="font-mono font-bold text-[#330d1a]">#${o.order_number}</span>
-                <span class="font-extrabold text-[#7a0e32] text-sm">₹${o.total_amount}</span>
+              <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#f4dce3]">
+                <div>
+                  <span class="font-mono font-bold text-[#330d1a] block">#${o.order_number}</span>
+                  <span class="text-[10px] text-[#8d6673]">${custName} • ${custPhone}</span>
+                </div>
+                ${formatPayCell(o)}
               </div>
-              <div>
-                <span class="font-bold text-[#330d1a] block">${custName}</span>
-                <span class="text-[#6d4b57] font-mono text-[11px] block">${custPhone}</span>
-                <p class="text-[#5c3d47] text-[11px] line-clamp-2 mt-1">${itemsSummary}</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <select onchange="updateOrderStatus('${o.id}', this.value)" class="flex-1 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
-                  ${buildOptions(o.order_status)}
-                </select>
-                <button onclick="viewOrderDetails('${o.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-xs cursor-pointer">
-                  Details 🔍
-                </button>
+              <p class="text-[#5c3d47] text-[11px] line-clamp-2">${itemsSummary}</p>
+              <select onchange="updateOrderStatus('${o.id}', this.value)" class="w-full bg-[#fdf7f9] border border-[#ecd7df] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#330d1a]">
+                ${buildOptions(o.order_status)}
+              </select>
+              <div class="grid grid-cols-5 gap-1 pt-1">
+                <button onclick="openPaymentEditModal('${o.id}')" class="py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold text-[10px] cursor-pointer">💳 Pay</button>
+                <button onclick="openUpiQrModal('${o.id}')" class="py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-[10px] cursor-pointer">📲 QR</button>
+                <button onclick="openReceiptModal('${o.id}')" class="py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[10px] cursor-pointer">🧾 Bill</button>
+                <button onclick="openOrderEditModal('${o.id}')" class="py-1.5 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[10px] cursor-pointer">✏️ Edit</button>
+                <button onclick="deleteAdminOrder('${o.id}', '${o.order_number}')" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px] cursor-pointer">🗑️</button>
               </div>
             </div>
           `;
@@ -1935,16 +2976,243 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: newStatus })
         });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
           const target = adminOrders.find(o => o.id === orderId);
-          if (target) target.order_status = newStatus;
-          await loadAdminStats();
+          if (target) Object.assign(target, data.order || { order_status: newStatus });
+          await Promise.all([loadAdminStats(), loadAdminProducts()]);
+          filterAndRenderOrders();
           showAdminToast(`Order updated to ${newStatus}`, 'success');
+
+          // Aimy's Fashion parity: Delivered + Pending Balance Prompt!
+          if (newStatus === 'Delivered' && target) {
+            const tot = Number(target.total_amount) || 0;
+            const isPaid = String(target.payment_status || '').toLowerCase() === 'paid';
+            const paid = isPaid ? tot : (Number(target.paid_amount) || 0);
+            const due = Math.max(0, +(tot - paid).toFixed(2));
+            if (!isPaid && due > 0) {
+              document.getElementById('deliv-upi-desc').innerText = `Order #${target.order_number} has ₹${due} balance pending. Automated Delivered message attaches your UPI QR if connected.`;
+              document.getElementById('deliv-send-qr-btn').onclick = () => {
+                document.getElementById('delivered-upi-modal').classList.add('hidden');
+                sendUpiPaymentRequestToCustomer(orderId);
+              };
+              document.getElementById('deliv-mark-paid-btn').onclick = async () => {
+                await adminFetch(`/api/orders/${orderId}/payment`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ paymentStatus: 'Paid' })
+                });
+                document.getElementById('delivered-upi-modal').classList.add('hidden');
+                await loadAdminOrders();
+                await loadAdminStats();
+                showAdminToast('Marked Paid!', 'success');
+              };
+              document.getElementById('delivered-upi-modal').classList.remove('hidden');
+            }
+          }
         } else {
-          showAdminToast('Failed to update order status', 'error');
+          showAdminToast(data.error || 'Failed to update order status', 'error');
         }
       } catch (err) {
         showAdminToast('Network error updating status', 'error');
+      }
+    }
+
+    function openPaymentEditModal(orderId) {
+      const o = adminOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const tot = Number(o.total_amount) || 0;
+      const isPaid = String(o.payment_status || '').toLowerCase() === 'paid';
+      const paid = isPaid ? tot : Math.min(tot, Number(o.paid_amount) || 0);
+      const due = Math.max(0, +(tot - paid).toFixed(2));
+      document.getElementById('pay-modal-order-id').value = o.id;
+      document.getElementById('pay-modal-order-ref').innerText = `#${o.order_number} • ${o.customer?.name || ''}`;
+      document.getElementById('pay-modal-total').innerText = `₹${tot}`;
+      document.getElementById('pay-modal-paid').innerText = `₹${paid}`;
+      document.getElementById('pay-modal-due').innerText = `₹${due}`;
+      document.getElementById('pay-modal-status').value = o.payment_status || 'Pending';
+      document.getElementById('pay-modal-method').value = o.payment_method || 'UPI';
+      document.getElementById('pay-modal-add-amt').value = '';
+      document.getElementById('pay-modal-note').value = '';
+      const partials = Array.isArray(o.partial_payments) ? o.partial_payments : [];
+      document.getElementById('pay-modal-history').innerHTML = partials.length
+        ? '<p class="font-bold text-[#4a0920] uppercase text-[10px] mb-1">Payment Installments:</p>' + partials.map(p => `<div class="p-2 rounded-lg bg-[#fdf7f9] border border-[#ecd7df] flex justify-between text-[10px]"><span>+₹${p.amount} (${p.method}) ${p.note || ''}</span><span>${new Date(p.timestamp).toLocaleDateString('en-IN')}</span></div>`).join('')
+        : '<p class="text-[11px] text-[#8d6673]">No partial payments logged yet.</p>';
+      document.getElementById('payment-edit-modal').classList.remove('hidden');
+    }
+
+    function closePaymentEditModal() { document.getElementById('payment-edit-modal').classList.add('hidden'); }
+
+    async function handleSavePaymentModal(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('pay-modal-order-id').value;
+      const addAmtVal = document.getElementById('pay-modal-add-amt').value;
+      const payload = {
+        paymentStatus: document.getElementById('pay-modal-status').value,
+        paymentMethod: document.getElementById('pay-modal-method').value,
+        paymentNote: document.getElementById('pay-modal-note').value.trim()
+      };
+      if (addAmtVal && Number(addAmtVal) > 0) {
+        payload.addPaymentAmount = Number(addAmtVal);
+        delete payload.paymentStatus;
+      }
+      const res = await adminFetch(`/api/orders/${orderId}/payment`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        closePaymentEditModal();
+        await Promise.all([loadAdminOrders(), loadAdminStats()]);
+        showAdminToast('Payment updated & ledger recalculated!', 'success');
+      } else {
+        showAdminToast('Failed updating payment', 'error');
+      }
+    }
+
+    async function openUpiQrModal(orderId) {
+      const o = adminOrders.find(x => x.id === orderId);
+      if (!o) return;
+      if (!(currentStoreSettings.upiId || currentStoreSettings.upi_id)) {
+        showAdminToast('Please configure Merchant UPI ID in Settings first!', 'warning');
+        return;
+      }
+      const res = await adminFetch(`/api/orders/${orderId}/upi-qr`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.qrDataUrl) {
+        return showAdminToast(data.error || 'Could not generate UPI QR', 'error');
+      }
+      document.getElementById('upi-modal-sub').innerText = `#${o.order_number} • ${o.customer?.name || ''}`;
+      document.getElementById('upi-modal-qr-img').src = data.qrDataUrl;
+      document.getElementById('upi-modal-amt').innerText = `₹${Number(data.remainingAmount || 0).toFixed(2)}`;
+      document.getElementById('upi-modal-vpa').innerText = `UPI: ${data.upiId}`;
+      document.getElementById('upi-modal-open-link').href = data.payPageUrl;
+      document.getElementById('upi-modal-copy-link-btn').onclick = () => {
+        navigator.clipboard.writeText(data.payPageUrl);
+        showAdminToast('1-Tap Pay Link copied!', 'success');
+      };
+      document.getElementById('upi-modal-send-wa-btn').onclick = () => sendUpiPaymentRequestToCustomer(orderId);
+      document.getElementById('upi-qr-modal').classList.remove('hidden');
+    }
+
+    async function sendUpiPaymentRequestToCustomer(orderId) {
+      const res = await adminFetch(`/api/orders/${orderId}/send-payment-request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        showAdminToast(data.message || 'UPI QR Payment Request sent via WhatsApp!', 'success');
+      } else {
+        showAdminToast(data.error || 'Could not send WhatsApp request', 'error');
+      }
+    }
+
+    function openReceiptModal(orderId) {
+      const o = adminOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const tot = Number(o.total_amount) || 0;
+      const isPaid = String(o.payment_status || '').toLowerCase() === 'paid';
+      const paid = isPaid ? tot : (Number(o.paid_amount) || 0);
+      const bal = Math.max(0, +(tot - paid).toFixed(2));
+      const logo = formatMediaUrl(currentStoreSettings.logoUrl || currentStoreSettings.logo_url || '');
+      const itemsHtml = (Array.isArray(o.items) ? o.items : []).map(it => `
+        <tr class="border-b border-[#f4dce3]">
+          <td class="py-2 font-semibold text-[#330d1a]">${it.title} <span class="text-[10px] text-[#7a0e32]">(${it.variant || 'Std'})</span></td>
+          <td class="py-2 text-center">${it.quantity}</td>
+          <td class="py-2 text-right font-bold">₹${(Number(it.price) || 0) * (Number(it.quantity) || 1)}</td>
+        </tr>`).join('');
+
+      document.getElementById('receipt-print-area').innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-[#7a0e32] pb-3 pr-10">
+          <div class="flex items-center gap-2.5">
+            ${logo ? `<img src="${logo}" class="w-10 h-10 rounded-full object-contain border border-[#ecd7df] p-0.5">` : ''}
+            <div><h3 class="font-serif text-lg font-bold text-[#330d1a]">${currentStoreBrand}</h3><p class="text-[10px] text-[#6d4b57]">Official Order Receipt &amp; Tax Summary</p></div>
+          </div>
+          <div class="text-right"><span class="font-mono font-bold text-[#7a0e32] block">#${o.order_number}</span><span class="text-[10px] text-[#6d4b57]">${new Date(o.created_at || Date.now()).toLocaleDateString('en-IN')}</span></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#fdf7f9] border border-[#f0dce3]">
+          <p class="font-bold text-[#330d1a]">Billed &amp; Shipped To: ${o.customer?.name || ''}</p>
+          <p class="text-[#6d4b57]">${o.customer?.phone || ''} • ${o.customer?.address || ''}, ${o.customer?.city || ''} - ${o.customer?.pincode || ''}</p>
+        </div>
+        <table class="w-full text-left text-xs">
+          <thead><tr class="border-b border-[#ecd7df] text-[#4a0920] uppercase"><th class="py-1.5">Item</th><th class="py-1.5 text-center">Qty</th><th class="py-1.5 text-right">Amount</th></tr></thead>
+          <tbody>${itemsHtml}</tbody>
+        </table>
+        <div class="space-y-1 text-right pt-2 border-t border-[#ecd7df]">
+          <p class="text-[#6d4b57]">Subtotal: ₹${o.subtotal || tot} • Delivery: ₹${o.delivery_charge || 0} ${o.discount ? `• Discount: -₹${o.discount}` : ''}</p>
+          <p class="text-base font-extrabold text-[#330d1a]">Grand Total: ₹${tot}</p>
+          <p class="text-[11px] font-bold ${bal === 0 ? 'text-emerald-700' : 'text-amber-700'}">Payment (${o.payment_method || 'UPI'}): ${o.payment_status} • Paid: ₹${paid} ${bal > 0 ? `• Balance Due: ₹${bal}` : ''}</p>
+        </div>
+      `;
+      document.getElementById('receipt-send-wa-btn').onclick = async () => {
+        const res = await adminFetch(`/api/orders/${orderId}/send-receipt`, { method: 'POST' });
+        const d = await res.json().catch(() => ({}));
+        showAdminToast(res.ok ? 'Official receipt queued/sent via WhatsApp!' : (d.error || 'Failed to send receipt'), res.ok ? 'success' : 'error');
+      };
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function openOrderEditModal(orderId) {
+      const o = adminOrders.find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('edit-order-id').value = o.id;
+      document.getElementById('edit-order-num-label').innerText = `#${o.order_number}`;
+      document.getElementById('edit-ord-name').value = o.customer?.name || '';
+      document.getElementById('edit-ord-phone').value = o.customer?.phone || '';
+      document.getElementById('edit-ord-addr').value = o.customer?.address || '';
+      document.getElementById('edit-ord-city').value = o.customer?.city || '';
+      document.getElementById('edit-ord-pin').value = o.customer?.pincode || '';
+      document.getElementById('edit-ord-courier').value = o.courier_name || '';
+      document.getElementById('edit-ord-tracking').value = o.tracking_number || '';
+      document.getElementById('edit-ord-delivery').value = o.delivery_charge || 0;
+      document.getElementById('edit-ord-discount').value = o.discount || 0;
+      document.getElementById('edit-ord-remarks').value = o.remarks || '';
+      document.getElementById('order-edit-modal').classList.remove('hidden');
+    }
+
+    async function handleSaveOrderEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-order-id').value;
+      const o = adminOrders.find(x => x.id === id);
+      const customer = {
+        ...(o?.customer || {}),
+        name: document.getElementById('edit-ord-name').value.trim(),
+        phone: document.getElementById('edit-ord-phone').value.trim(),
+        address: document.getElementById('edit-ord-addr').value.trim(),
+        city: document.getElementById('edit-ord-city').value.trim(),
+        pincode: document.getElementById('edit-ord-pin').value.trim()
+      };
+      const res = await adminFetch(`/api/orders/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer,
+          courierName: document.getElementById('edit-ord-courier').value.trim(),
+          trackingNumber: document.getElementById('edit-ord-tracking').value.trim(),
+          deliveryCharge: Number(document.getElementById('edit-ord-delivery').value || 0),
+          discount: Number(document.getElementById('edit-ord-discount').value || 0),
+          remarks: document.getElementById('edit-ord-remarks').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('order-edit-modal').classList.add('hidden');
+        await Promise.all([loadAdminOrders(), loadAdminStats()]);
+        showAdminToast('Order details updated!', 'success');
+      } else {
+        showAdminToast('Failed updating order', 'error');
+      }
+    }
+
+    async function deleteAdminOrder(orderId, ordNum) {
+      if (!confirm(`Delete order #${ordNum} and restock ordered items back to inventory?`)) return;
+      const res = await adminFetch(`/api/orders/${orderId}?restock=1`, { method: 'DELETE' });
+      if (res.ok) {
+        await Promise.all([loadAdminOrders(), loadAdminProducts(), loadAdminStats()]);
+        showAdminToast(`Order #${ordNum} deleted & stock restored`, 'success');
+      } else {
+        showAdminToast('Failed to delete order', 'error');
       }
     }
 
@@ -2033,6 +3301,167 @@
         qrBox.innerHTML = '<p class="text-xs text-[#8d6673]">Waiting for QR Code... Click Refresh QR below.</p>';
       }
       loadWhatsAppQueueStatus();
+      const autoToggle = document.getElementById('wa-auto-notify-toggle');
+      if (autoToggle && status.autoNotify !== undefined) autoToggle.checked = Boolean(status.autoNotify);
+    }
+
+    async function toggleWhatsAppAutoNotify(enabled) {
+      const res = await adminFetch('/api/whatsapp/auto-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled })
+      });
+      showAdminToast(res.ok ? `Auto-Notifications turned ${enabled ? 'ON' : 'OFF'}` : 'Failed toggling auto-notify', res.ok ? 'success' : 'error');
+    }
+
+    async function retryWhatsAppQueue() {
+      const res = await adminFetch('/api/whatsapp/queue/retry', { method: 'POST' });
+      if (res.ok) {
+        showAdminToast('Queue processing triggered ▶', 'success');
+        loadWhatsAppQueueStatus();
+      }
+    }
+
+    async function clearWhatsAppQueue() {
+      if (!confirm('Clear all unsent messages in queue?')) return;
+      const res = await adminFetch('/api/whatsapp/queue', { method: 'DELETE' });
+      if (res.ok) {
+        showAdminToast('Pending queue cleared', 'warning');
+        loadWhatsAppQueueStatus();
+      }
+    }
+
+    async function loadWhatsAppGroups() {
+      const sel = document.getElementById('wa-broadcast-target');
+      const res = await adminFetch('/api/whatsapp/groups');
+      const data = await res.json().catch(() => ({}));
+      const opts = ['<option value="">-- Select Target Group or Channel --</option>'];
+      if (currentStoreSettings.whatsappChannelJid) {
+        opts.push(`<option value="${currentStoreSettings.whatsappChannelJid}">📢 Store WhatsApp Channel</option>`);
+      }
+      if (res.ok && Array.isArray(data.groups)) {
+        data.groups.forEach(g => opts.push(`<option value="${g.id}">👥 ${g.subject} (${g.size} members)</option>`));
+        showAdminToast(`Loaded ${data.groups.length} WhatsApp groups`, 'success');
+      } else {
+        showAdminToast(data.error || 'Connect WhatsApp first to load groups', 'warning');
+      }
+      sel.innerHTML = opts.join('');
+    }
+
+    async function sendWhatsAppBroadcast() {
+      const jid = document.getElementById('wa-broadcast-target').value;
+      const caption = document.getElementById('wa-broadcast-caption').value.trim();
+      const fileInp = document.getElementById('wa-broadcast-img');
+      const mode = document.querySelector('input[name="wa-bcast-mode"]:checked')?.value || 'photo';
+      if (!jid) return showAdminToast('Select a Group or Channel target', 'warning');
+      if (!fileInp.files.length) return showAdminToast('Please choose a PNG/JPG image to broadcast', 'warning');
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const endpoint = jid.endsWith('@newsletter') ? '/api/whatsapp/channel/send' : '/api/whatsapp/group/send';
+        const res = await adminFetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jid, imageBase64: ev.target.result, caption, deliveryMode: mode })
+        });
+        const d = await res.json().catch(() => ({}));
+        showAdminToast(res.ok ? (d.message || 'Broadcast sent!') : (d.error || 'Broadcast failed'), res.ok ? 'success' : 'error');
+      };
+      reader.readAsDataURL(fileInp.files[0]);
+    }
+
+    // 10. Admin Users Management
+    async function loadAdminUsers() {
+      try {
+        const res = await adminFetch('/api/admin/users');
+        if (res.ok) {
+          const data = await res.json();
+          adminUsersList = data.users || [];
+          renderAdminUsersTable();
+        }
+      } catch (_) {}
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('admin-users-table-body');
+      const mobile = document.getElementById('admin-users-mobile-list');
+      if (!tbody && !mobile) return;
+      if (!adminUsersList.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-[#8d6673]">No registered users found.</td></tr>';
+        return;
+      }
+      if (tbody) {
+        tbody.innerHTML = adminUsersList.map(u => `
+          <tr class="hover:bg-[#fdf7f9]">
+            <td class="p-4 font-bold text-[#330d1a]">${u.name}</td>
+            <td class="p-4"><span class="block font-semibold">${u.email}</span><span class="text-[11px] font-mono text-[#6d4b57]">${u.phone || ''}</span></td>
+            <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-[#7a0e32] text-white' : 'bg-slate-100 text-slate-700'}">${u.role}</span></td>
+            <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${u.active ? 'Active' : 'Disabled'}</span></td>
+            <td class="p-4 text-right space-x-1">
+              <button onclick="toggleAdminUserActive('${u.id}', ${!u.active})" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">${u.active ? 'Disable' : 'Enable'}</button>
+              <button onclick="deleteAdminUser('${u.id}', '${(u.email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Delete 🗑️</button>
+            </td>
+          </tr>`).join('');
+      }
+      if (mobile) {
+        mobile.innerHTML = adminUsersList.map(u => `
+          <div class="luxury-card rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between gap-2"><b class="text-[#330d1a]">${u.name}</b><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-[#7a0e32] text-white' : 'bg-slate-100'}">${u.role}</span></div>
+            <p class="text-[#6d4b57]">${u.email} ${u.phone ? '• ' + u.phone : ''}</p>
+            <div class="flex gap-2">
+              <button onclick="toggleAdminUserActive('${u.id}', ${!u.active})" class="flex-1 py-1.5 rounded-xl bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">${u.active ? 'Disable Account' : 'Enable Account'}</button>
+              <button onclick="deleteAdminUser('${u.id}', '${(u.email || '').replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">🗑️</button>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    async function handleCreateAdminUser(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('new-user-name').value.trim(),
+        email: document.getElementById('new-user-email').value.trim(),
+        phone: document.getElementById('new-user-phone').value.trim(),
+        password: document.getElementById('new-user-password').value,
+        role: document.getElementById('new-user-role').value
+      };
+      const res = await adminFetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        e.target.reset();
+        await loadAdminUsers();
+        showAdminToast('User created successfully!', 'success');
+      } else {
+        showAdminToast(data.error || 'Failed to create user', 'error');
+      }
+    }
+
+    async function toggleAdminUserActive(userId, nextActive) {
+      const res = await adminFetch(`/api/admin/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: nextActive })
+      });
+      if (res.ok) {
+        await loadAdminUsers();
+        showAdminToast(nextActive ? 'User re-activated' : 'User disabled', 'success');
+      }
+    }
+
+    async function deleteAdminUser(userId, email) {
+      if (!confirm(`Delete user "${email}" permanently?`)) return;
+      const res = await adminFetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        await loadAdminUsers();
+        showAdminToast('User removed', 'success');
+      } else {
+        showAdminToast(d.error || 'Could not delete user', 'error');
+      }
     }
 
     async function restartWhatsApp() {
@@ -2212,7 +3641,6 @@
         renderAdminProductsTable(filtered);
       });
 
-      document.getElementById('order-status-filter').addEventListener('change', filterAndRenderOrders);
       document.getElementById('order-search-input').addEventListener('input', filterAndRenderOrders);
     }
   </script>

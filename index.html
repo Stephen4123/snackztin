@@ -107,31 +107,31 @@
   <!-- MAIN FIXED SEAMLESS HEADER (Blends over Hero like Aimy's Fashion, Frosted on Scroll) -->
   <header id="main-header" class="fixed top-0 inset-x-0 z-40 hero-header-transparent transition-all duration-300">
     <!-- Top Dynamic Announcement Bar -->
-    <div class="bg-gradient-to-r from-[#4a0920] via-[#7a0e32] to-[#4a0920] text-white py-1.5 px-3 sm:px-4 text-[10.5px] sm:text-xs font-medium text-center tracking-wide flex items-center justify-center gap-1.5">
+    <div id="announcement-bar" class="bg-gradient-to-r from-[#4a0920] via-[#7a0e32] to-[#4a0920] text-white py-1.5 px-3 sm:px-4 text-[10.5px] sm:text-xs font-medium text-center tracking-wide flex items-center justify-center gap-1.5">
       <span class="shrink-0">✨</span>
       <span id="announcement-bar-text" class="truncate sm:whitespace-normal">Free Insulated Cold-Box Delivery on orders above ₹799 | Handcrafted Chocolates &amp; Gourmet Mixtures</span>
     </div>
 
     <!-- Header Controls Row -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[60px] sm:h-[74px] flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-[60px] sm:h-[74px] flex items-center justify-between gap-1.5 sm:gap-2">
 
       <!-- Brand Logo & Name -->
-      <a href="javascript:void(0)" onclick="navigateTo('listing')" class="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
-        <div id="nav-brand-logo-container" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white ring-2 ring-white/90 flex items-center justify-center text-[#7a0e32] shadow-md group-hover:scale-105 transition-transform overflow-hidden shrink-0">
+      <a href="javascript:void(0)" onclick="navigateTo('listing')" class="flex items-center gap-1.5 sm:gap-3 group min-w-0">
+        <div id="nav-brand-logo-container" class="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white ring-2 ring-white/90 flex items-center justify-center text-[#7a0e32] shadow-md group-hover:scale-105 transition-transform overflow-hidden shrink-0">
           <img id="nav-brand-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-1">
-          <span id="nav-brand-logo-emoji" class="text-xl sm:text-2xl font-serif hidden">🍫</span>
+          <span id="nav-brand-logo-emoji" class="text-lg sm:text-2xl font-serif hidden">🍫</span>
         </div>
         <div class="min-w-0">
-          <span id="nav-brand-name" class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#4a0920] group-hover:text-[#7a0e32] transition block leading-none truncate drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]">SnackzTin</span>
+          <span id="nav-brand-name" class="font-serif text-base sm:text-2xl font-bold tracking-tight text-[#4a0920] group-hover:text-[#7a0e32] transition block leading-none truncate drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]">SnackzTin</span>
           <span class="hidden sm:block text-[10px] font-medium text-[#542a37] mt-0.5 truncate drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]">Handcrafted Chocolates &amp; Crunch Studio</span>
         </div>
       </a>
 
       <!-- Right Action Icons (Search, WhatsApp Icon-Only, Orders, Account, Cart) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <!-- Search Toggle Button -->
         <button id="header-search-toggle-btn" type="button"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#4a0920] border border-[#f2dce3] shadow-sm hover:scale-105 transition flex items-center justify-center cursor-pointer"
+          class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#4a0920] border border-[#f2dce3] shadow-sm hover:scale-105 transition flex items-center justify-center cursor-pointer"
           title="Search Collection" aria-label="Search Collection">
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m1.7-4.8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
@@ -140,7 +140,7 @@
 
         <!-- WhatsApp Quick Chat (Icon Only) -->
         <a id="nav-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:scale-105 transition flex items-center justify-center shrink-0"
+          class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:scale-105 transition flex items-center justify-center shrink-0"
           title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-current" viewBox="0 0 24 24">
             <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
@@ -149,7 +149,7 @@
 
         <!-- Track / My Orders Button -->
         <button id="track-order-modal-btn" type="button"
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#4a0920] border border-[#f2dce3] shadow-sm hover:scale-105 transition flex items-center justify-center cursor-pointer"
+          class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#4a0920] border border-[#f2dce3] shadow-sm hover:scale-105 transition flex items-center justify-center cursor-pointer"
           title="My Orders & Tracking" aria-label="My Orders">
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
@@ -158,7 +158,7 @@
 
         <!-- User Authentication & Account Dropdown -->
         <div id="user-account-btn-container" class="relative">
-          <button id="login-modal-trigger-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-full border border-[#f2dce3] bg-white/90 hover:bg-white hover:border-[#7a0e32] text-xs font-semibold text-[#4a0920] transition cursor-pointer shadow-sm" title="Sign In or Register">
+          <button id="login-modal-trigger-btn" type="button" class="flex items-center gap-1.5 px-2 sm:px-3.5 h-8 sm:h-10 rounded-full border border-[#f2dce3] bg-white/90 hover:bg-white hover:border-[#7a0e32] text-xs font-semibold text-[#4a0920] transition cursor-pointer shadow-sm" title="Sign In or Register">
             <span>👤</span>
             <span class="hidden sm:inline text-xs">Sign In</span>
           </button>
@@ -166,7 +166,7 @@
 
         <!-- Cart Drawer Toggle -->
         <button id="cart-drawer-toggle" type="button"
-          class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#7a0e32] hover:bg-[#5b0823] text-white transition-transform active:scale-95 shadow-sm flex items-center justify-center cursor-pointer"
+          class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#7a0e32] hover:bg-[#5b0823] text-white transition-transform active:scale-95 shadow-sm flex items-center justify-center cursor-pointer"
           aria-label="Shopping Bag" title="Shopping Bag">
           <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
@@ -203,7 +203,7 @@
     <section id="hero-banner-section" class="relative z-10 min-h-[340px] sm:min-h-[420px] md:min-h-[460px] lg:min-h-[500px] pt-[98px] sm:pt-[112px] pb-12 sm:pb-20 overflow-hidden flex items-center"
       style="-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.65) 88%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.65) 88%, transparent 100%);">
       <!-- Floating Chocolates Background Image -->
-      <div class="absolute inset-0 bg-cover bg-[75%_center] sm:bg-center bg-no-repeat"
+      <div id="hero-bg-image-layer" class="absolute inset-0 bg-cover bg-[75%_center] sm:bg-center bg-no-repeat"
         style="background-image: url('/assets/hero-chocolates-bg.jpg');">
         <!-- Top header readability feather + soft left editorial scrim on mobile -->
         <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fff7f9]/55 to-transparent pointer-events-none"></div>
@@ -300,54 +300,6 @@
         </button>
       </div>
 
-      <!-- TRUST FEATURES BLUSH PILL BAR (Matching Aimy's Fashion) -->
-      <section class="mt-10 sm:mt-14">
-        <div class="bg-[#fdf0f3] border border-[#f5dfe5] rounded-3xl lg:rounded-full py-5 px-5 sm:px-10 shadow-2xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-[#e8cbd3]">
-            <div class="flex items-center justify-start lg:justify-center gap-3 lg:px-4">
-              <div class="w-10 h-10 rounded-full bg-white text-[#7a0e32] flex items-center justify-center shrink-0 shadow-2xs text-base">❄️</div>
-              <div>
-                <h5 class="text-xs font-bold text-[#330d1a]">Cold-Box Shipping</h5>
-                <p class="text-[11px] text-[#6d4b57]">Free on orders above ₹799</p>
-              </div>
-            </div>
-            <div class="flex items-center justify-start lg:justify-center gap-3 lg:px-4">
-              <div class="w-10 h-10 rounded-full bg-white text-[#7a0e32] flex items-center justify-center shrink-0 shadow-2xs text-base">🍫</div>
-              <div>
-                <h5 class="text-xs font-bold text-[#330d1a]">100% Pure Cocoa</h5>
-                <p class="text-[11px] text-[#6d4b57]">Zero palm oil, pure butter</p>
-              </div>
-            </div>
-            <div class="flex items-center justify-start lg:justify-center gap-3 lg:px-4">
-              <div class="w-10 h-10 rounded-full bg-white text-[#7a0e32] flex items-center justify-center shrink-0 shadow-2xs text-base">🌿</div>
-              <div>
-                <h5 class="text-xs font-bold text-[#330d1a]">Eggless Vegetarian</h5>
-                <p class="text-[11px] text-[#6d4b57]">Small-batch artisan craft</p>
-              </div>
-            </div>
-            <div class="flex items-center justify-start lg:justify-center gap-3 lg:px-4">
-              <div class="w-10 h-10 rounded-full bg-white text-[#7a0e32] flex items-center justify-center shrink-0 shadow-2xs text-base">💬</div>
-              <div>
-                <h5 class="text-xs font-bold text-[#330d1a]">WhatsApp Support</h5>
-                <p class="text-[11px] text-[#6d4b57]">Instant tracking &amp; help</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FEATURED SPOTLIGHT: CHOCOLATE MIXTURES BANNER -->
-      <section class="mt-8 sm:mt-12 p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#4a0920] via-[#7a0e32] to-[#5b0823] text-white relative overflow-hidden border border-[#8b133b]/50 shadow-lg">
-        <div class="max-w-3xl relative z-10">
-          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-300 text-[10.5px] sm:text-[11px] font-bold tracking-wider uppercase mb-3 border border-amber-300/30">
-            🥜 Gourmet Confectionery Signature
-          </span>
-          <h2 class="font-serif text-xl sm:text-3xl font-bold">Handcrafted Chocolate Mixtures &amp; Trail Barks</h2>
-          <p class="mt-2.5 text-rose-100/90 text-xs sm:text-sm leading-relaxed">
-            From roasted California almond trail mixes smothered in dark cocoa droplets to crispy sea-salt pretzel caramel crunch, our blends are designed for the ultimate crunchy snacking experience!
-          </p>
-        </div>
-      </section>
     </main>
   </div>
 
@@ -356,7 +308,7 @@
   <!-- ============================================================== -->
   <div id="view-product" class="flex-1 hidden relative overflow-hidden pt-[96px] sm:pt-[110px]" style="background: linear-gradient(180deg, #fbf1f4 0%, #f8e2ea 35%, #f5d6e1 75%, #f1c8d7 100%);">
     <!-- Continuous Hero Top Backdrop & Seamless Header Blend -->
-    <div class="pointer-events-none select-none absolute inset-x-0 top-0 h-[300px] sm:h-[380px] bg-cover bg-[75%_center] sm:bg-center bg-no-repeat overflow-hidden z-0"
+    <div id="pdp-hero-bg-layer" class="pointer-events-none select-none absolute inset-x-0 top-0 h-[300px] sm:h-[380px] bg-cover bg-[75%_center] sm:bg-center bg-no-repeat overflow-hidden z-0"
       style="background-image: url('/assets/hero-chocolates-bg.jpg'); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,0.5) 85%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,0.5) 85%, transparent 100%);" aria-hidden="true">
       <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fff7f9]/55 to-transparent"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#881337]/[0.03] to-[#881337]/[0.10]"></div>
@@ -402,25 +354,6 @@
                 </button>
               </div>
             </div>
-
-            <!-- 3 Feature Badges Under Image -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center text-xs pt-0.5 w-full">
-              <div class="p-2 sm:p-2.5 rounded-xl bg-[#fdf0f3] border border-[#f5dfe5] flex flex-col items-center justify-center">
-                <span class="text-xs sm:text-sm block mb-0.5">🌿</span>
-                <span class="font-bold text-[#330d1a] block text-[10px] sm:text-xs leading-tight" id="detail-dietary-badge">100% Veg</span>
-                <span class="text-[9px] sm:text-[10px] text-[#6d4b57] block">Eggless recipe</span>
-              </div>
-              <div class="p-2 sm:p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col items-center justify-center">
-                <span class="text-xs sm:text-sm block mb-0.5">❄️</span>
-                <span class="font-bold text-emerald-900 block text-[10px] sm:text-xs leading-tight">Cold-Box</span>
-                <span class="text-[9px] sm:text-[10px] text-emerald-700 block">Melt-free arrival</span>
-              </div>
-              <div class="p-2 sm:p-2.5 rounded-xl bg-[#fdf0f3] border border-[#f5dfe5] flex flex-col items-center justify-center">
-                <span class="text-xs sm:text-sm block mb-0.5">🍫</span>
-                <span class="font-bold text-[#330d1a] block text-[10px] sm:text-xs leading-tight">Pure Butter</span>
-                <span class="text-[9px] sm:text-[10px] text-[#6d4b57] block">Zero palm oil</span>
-              </div>
-            </div>
           </div>
 
           <!-- Right Column: Specs & Actions -->
@@ -455,8 +388,8 @@
               Sensory description of this artisanal recipe.
             </p>
 
-            <!-- 4-Grid Meta Specs -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 text-xs">
+            <!-- 2-Grid Meta Specs -->
+            <div class="grid grid-cols-2 gap-2 sm:gap-2.5 text-xs">
               <div class="p-2.5 rounded-xl bg-[#fdf7f9] border border-[#f3e4e9] min-w-0">
                 <span class="text-[9px] uppercase tracking-wider text-[#8d6673] block font-bold mb-0.5">RECIPE</span>
                 <span id="detail-spec-cocoa" class="font-bold text-[#2b0f18] block leading-tight truncate">Artisan Blend</span>
@@ -464,14 +397,6 @@
               <div class="p-2.5 rounded-xl bg-[#fdf7f9] border border-[#f3e4e9] min-w-0">
                 <span class="text-[9px] uppercase tracking-wider text-[#8d6673] block font-bold mb-0.5">CATEGORY</span>
                 <span id="detail-spec-cat" class="font-bold text-[#2b0f18] block leading-tight truncate">Confections</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-[#fdf7f9] border border-[#f3e4e9] min-w-0">
-                <span class="text-[9px] uppercase tracking-wider text-[#8d6673] block font-bold mb-0.5">SHELF LIFE</span>
-                <span id="detail-spec-shelflife" class="font-bold text-[#2b0f18] block leading-tight truncate">6 Months</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-[#fdf7f9] border border-[#f3e4e9] min-w-0">
-                <span class="text-[9px] uppercase tracking-wider text-[#8d6673] block font-bold mb-0.5">PACKAGING</span>
-                <span class="font-bold text-[#2b0f18] block leading-tight truncate">Cold-Box Pack</span>
               </div>
             </div>
 
@@ -527,17 +452,6 @@
                   <span class="text-[#8d6673] group-open:rotate-180 transition-transform">▼</span>
                 </summary>
                 <p id="detail-ingredients" class="mt-2 text-[#5c3d47] text-xs leading-relaxed"></p>
-              </details>
-
-              <details class="bg-[#fdf7f9] rounded-xl border border-[#f0dce3] p-3 group">
-                <summary class="font-bold text-[#330d1a] cursor-pointer list-none flex items-center justify-between text-xs">
-                  <span>🌡️ Storage &amp; Shelf Life</span>
-                  <span class="text-[#8d6673] group-open:rotate-180 transition-transform">▼</span>
-                </summary>
-                <div class="mt-2 text-[#5c3d47] text-xs space-y-1">
-                  <p>• <b>Shelf Life:</b> <span id="detail-shelflife">6 Months</span></p>
-                  <p>• <b>Storage:</b> Store in a cool, dry place between 15°C - 20°C. Keep away from direct heat and moisture.</p>
-                </div>
               </details>
             </div>
 
@@ -675,6 +589,14 @@
             <input type="text" id="cust-pincode" required placeholder="6-digit PIN"
               class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
           </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Option</label>
+          <select id="checkout-payment-method" class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
+            <option value="WhatsApp Order">WhatsApp Confirmation / Pay Later</option>
+            <option value="UPI">Pay Immediately via UPI / QR Code 📲</option>
+            <option value="COD">Cash on Delivery</option>
+          </select>
         </div>
         <div class="pt-2">
           <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -877,7 +799,7 @@
   <!-- FOOTER (Aimy's Fashion Deep Wine-Burgundy Theme) -->
   <footer class="bg-[#2b0714] text-[#d8bec7] border-t border-[#421022] pt-10 pb-7 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 pb-8 border-b border-[#421022] text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 pb-8 border-b border-[#421022] text-xs">
         <div class="sm:col-span-2 space-y-3">
           <div class="flex items-center gap-2.5">
             <div id="footer-brand-logo-container" class="w-10 h-10 rounded-full bg-white border border-rose-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
@@ -886,18 +808,7 @@
             </div>
             <span id="footer-brand-name" class="font-serif text-xl sm:text-2xl font-bold text-white tracking-tight">SnackzTin</span>
           </div>
-          <p id="footer-tagline" class="text-[#c7a8b3] max-w-sm leading-relaxed">
-            Chocolates, Gourmet Mixtures &amp; Artisan Confections. Prepared fresh using 100% pure cocoa butter and slow-roasted nuts.
-          </p>
-        </div>
-        <div>
-          <h4 class="text-white font-bold uppercase tracking-wider mb-3">Confections</h4>
-          <ul class="space-y-2 text-[#c7a8b3]">
-            <li><a href="javascript:void(0)" onclick="filterByCategory('Chocolate Mixtures & Crunch')" class="hover:text-rose-200 transition">Chocolate Mixtures &amp; Crunch</a></li>
-            <li><a href="javascript:void(0)" onclick="filterByCategory('Dark Chocolates')" class="hover:text-rose-200 transition">Dark Chocolates</a></li>
-            <li><a href="javascript:void(0)" onclick="filterByCategory('Handcrafted Truffles & Bonbons')" class="hover:text-rose-200 transition">Truffles &amp; Bonbons</a></li>
-            <li><a href="javascript:void(0)" onclick="filterByCategory('Luxury Gift Boxes & Hampers')" class="hover:text-rose-200 transition">Luxury Gift Hampers</a></li>
-          </ul>
+          <p id="footer-tagline" class="text-[#c7a8b3] max-w-sm leading-relaxed hidden"></p>
         </div>
         <div>
           <h4 class="text-white font-bold uppercase tracking-wider mb-3">Direct Contact</h4>
@@ -910,7 +821,6 @@
       </div>
       <div class="pt-5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#9e7c89] gap-2 text-center sm:text-left">
         <p>© 2026 <span id="footer-copy-brand">SnackzTin</span>. All rights reserved.</p>
-        <p class="text-[#b897a3]">Pure Cocoa Butter • 100% Eggless Vegetarian Artisan Confections</p>
       </div>
     </div>
   </footer>
@@ -925,7 +835,12 @@
       whatsappNumber: '918078864233',
       announcementText: '',
       minFreeShipping: 799,
-      deliveryCharge: 60
+      deliveryCharge: 60,
+      freeDeliveryForAll: false,
+      announcementEnabled: true,
+      heroBackgroundEnabled: true,
+      heroBackgroundUrl: '/assets/hero-chocolates-bg.jpg',
+      upiId: ''
     };
 
     let allCategories = [];
@@ -1036,12 +951,12 @@
 
         container.innerHTML = `
           <div class="relative">
-            <button id="user-account-dropdown-toggle" type="button" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#f2dce3] bg-white hover:border-[#7a0e32] text-xs font-semibold text-[#4a0920] transition cursor-pointer shadow-2xs">
-              <span class="w-6 h-6 rounded-full bg-[#7a0e32] text-white flex items-center justify-center text-[11px] font-bold">
+            <button id="user-account-dropdown-toggle" type="button" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-3 h-8 sm:h-10 rounded-full border border-[#f2dce3] bg-white hover:border-[#7a0e32] text-xs font-semibold text-[#4a0920] transition cursor-pointer shadow-2xs">
+              <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#7a0e32] text-white flex items-center justify-center text-[10px] sm:text-[11px] font-bold">
                 ${initials}
               </span>
               <span class="hidden sm:inline max-w-[100px] truncate font-medium">${displayName}</span>
-              <span class="text-[10px] text-[#8d6673]">▼</span>
+              <span class="text-[9px] sm:text-[10px] text-[#8d6673]">▼</span>
             </button>
 
             <!-- Dropdown Menu -->
@@ -1396,7 +1311,10 @@
                 <span class="font-bold text-choco-950 text-sm">₹${ord.total_amount}</span>
                 ${Number(ord.delivery_charge) === 0 ? '<span class="ml-1 text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">Free Cold-Box Delivery</span>' : ''}
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${(String(ord.payment_status || 'Pending').toLowerCase() !== 'paid' && String(ord.order_status || '').toLowerCase() !== 'cancelled' && (storeSettings.upiId || storeSettings.upi_id))
+                  ? `<a href="/pay?orderId=${encodeURIComponent(ord.order_number)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-[#7a0e32] hover:bg-[#5e0926] text-white font-bold text-xs transition flex items-center gap-1 shadow-xs"><span>📲 Pay via UPI</span></a>`
+                  : ''}
                 <a href="https://wa.me/${officialPhone}?text=${encodeURIComponent(waInquiryMsg)}" target="_blank"
                   class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
                   <span>💬 WhatsApp Live Support</span>
@@ -1495,8 +1413,35 @@
       if (document.getElementById('nav-brand-tagline')) document.getElementById('nav-brand-tagline').innerText = '';
       if (document.getElementById('hero-brand-tagline') && tagline) document.getElementById('hero-brand-tagline').innerText = tagline;
       if (announcement) document.getElementById('announcement-bar-text').innerText = announcement;
+      const annEnabled = storeSettings.announcementEnabled !== false && storeSettings.announcement_enabled !== false;
+      const annBar = document.getElementById('announcement-bar');
+      if (annBar) annBar.classList.toggle('hidden', !annEnabled);
+      const heroSec = document.getElementById('hero-banner-section');
+      if (heroSec) {
+        heroSec.classList.toggle('pt-[98px]', annEnabled);
+        heroSec.classList.toggle('sm:pt-[112px]', annEnabled);
+        heroSec.classList.toggle('pt-[68px]', !annEnabled);
+        heroSec.classList.toggle('sm:pt-[84px]', !annEnabled);
+      }
+
+      const heroBgEnabled = storeSettings.heroBackgroundEnabled !== false && storeSettings.hero_background_enabled !== false;
+      const heroBgUrl = formatMediaUrl(storeSettings.heroBackgroundUrl || storeSettings.hero_background_url || '/assets/hero-chocolates-bg.jpg');
+      const heroLayer = document.getElementById('hero-bg-image-layer');
+      const pdpHeroLayer = document.getElementById('pdp-hero-bg-layer');
+      if (heroLayer) {
+        heroLayer.classList.toggle('hidden', !heroBgEnabled);
+        if (heroBgUrl) heroLayer.style.backgroundImage = `url('${heroBgUrl}')`;
+      }
+      if (pdpHeroLayer) {
+        pdpHeroLayer.classList.toggle('hidden', !heroBgEnabled);
+        if (heroBgUrl) pdpHeroLayer.style.backgroundImage = `url('${heroBgUrl}')`;
+      }
       document.getElementById('footer-brand-name').innerText = name;
-      if (document.getElementById('footer-tagline') && tagline) document.getElementById('footer-tagline').innerText = tagline;
+      const footerTaglineEl = document.getElementById('footer-tagline');
+      if (footerTaglineEl) {
+        footerTaglineEl.innerText = tagline;
+        footerTaglineEl.classList.toggle('hidden', !tagline);
+      }
       document.getElementById('footer-copy-brand').innerText = name;
       document.getElementById('footer-whatsapp').innerText = '+' + whatsapp;
       document.getElementById('footer-email').innerText = storeSettings.contactEmail || storeSettings.contact_email || 'orders@snackztin.com';
@@ -1808,9 +1753,7 @@
       document.getElementById('detail-mrp').innerText = p.mrp > p.price ? `₹${p.mrp}` : '';
       document.getElementById('detail-description').innerText = p.description || '';
       document.getElementById('detail-ingredients').innerText = p.ingredients || 'Handcrafted with Pure Cocoa Butter, Whole Roasted Nuts and Natural Spices.';
-      document.getElementById('detail-shelflife').innerText = p.shelf_life || '6 Months';
       document.getElementById('detail-cocoa-badge').innerText = p.cocoa_percentage || 'Artisan Recipe';
-      document.getElementById('detail-dietary-badge').innerText = p.dietary || '100% Veg';
 
       if (p.best_seller) {
         document.getElementById('detail-bestseller-badge').classList.remove('hidden');
@@ -1840,13 +1783,11 @@
         </button>
       `).join('');
 
-      // 4-Grid Specs
+      // 2-Grid Specs
       const specCocoa = document.getElementById('detail-spec-cocoa');
       if (specCocoa) specCocoa.innerText = p.cocoa_percentage || 'Artisan Recipe';
       const specCat = document.getElementById('detail-spec-cat');
       if (specCat) specCat.innerText = p.category || 'Confections';
-      const specShelflife = document.getElementById('detail-spec-shelflife');
-      if (specShelflife) specShelflife.innerText = p.shelf_life || '6 Months';
 
       // Variants
       const vars = p.variants || {};
@@ -2159,22 +2100,26 @@ Please confirm availability and sharing delivery details. Thank you!`;
     function updateCartUI() {
       const totalCount = cart.reduce((sum, it) => sum + it.quantity, 0);
       const subtotal = cart.reduce((sum, it) => sum + (it.price * it.quantity), 0);
-      const minFree = Number(storeSettings.minFreeShipping) || 799;
-      const isFreeDelivery = subtotal >= minFree;
-      const deliveryCharge = isFreeDelivery || subtotal === 0 ? 0 : Number(storeSettings.deliveryCharge) || 60;
+      const minFree = Number(storeSettings.minFreeShipping ?? 799);
+      const baseDelivery = Number(storeSettings.deliveryCharge ?? 60);
+      const freeForAll = Boolean(storeSettings.freeDeliveryForAll || storeSettings.free_delivery_for_all);
+      const isFreeDelivery = freeForAll || subtotal >= minFree || baseDelivery === 0;
+      const deliveryCharge = isFreeDelivery || subtotal === 0 ? 0 : baseDelivery;
       const totalPayable = subtotal + deliveryCharge;
 
       document.getElementById('cart-badge-count').innerText = totalCount;
       document.getElementById('drawer-item-count').innerText = totalCount;
 
-      const percent = Math.min(100, Math.round((subtotal / minFree) * 100));
+      const percent = isFreeDelivery ? 100 : (minFree > 0 ? Math.min(100, Math.round((subtotal / minFree) * 100)) : 100);
       document.getElementById('free-delivery-bar').style.width = `${percent}%`;
       document.getElementById('free-delivery-percent').innerText = `${percent}%`;
       const msgElem = document.getElementById('free-delivery-msg');
-      if (isFreeDelivery) {
+      if (freeForAll) {
+        msgElem.innerHTML = '🎉 <b>FREE Delivery Active</b> on all orders storewide!';
+      } else if (isFreeDelivery) {
         msgElem.innerHTML = '🎉 You have unlocked <b>FREE Cold-Box Delivery</b>!';
       } else {
-        msgElem.innerText = `Add ₹${minFree - subtotal} more to unlock FREE Cold Box Delivery!`;
+        msgElem.innerText = `Add ₹${Math.max(0, minFree - subtotal)} more to unlock FREE Cold Box Delivery!`;
       }
 
       document.getElementById('cart-subtotal').innerText = `₹${subtotal}`;
@@ -2239,9 +2184,12 @@ Please confirm availability and sharing delivery details. Thank you!`;
       const giftMessage = document.getElementById('cart-gift-message').value.trim();
 
       const subtotal = cart.reduce((sum, it) => sum + (it.price * it.quantity), 0);
-      const minFree = Number(storeSettings.minFreeShipping) || 799;
-      const deliveryCharge = subtotal >= minFree ? 0 : Number(storeSettings.deliveryCharge) || 60;
+      const minFree = Number(storeSettings.minFreeShipping ?? 799);
+      const baseDelivery = Number(storeSettings.deliveryCharge ?? 60);
+      const freeForAll = Boolean(storeSettings.freeDeliveryForAll || storeSettings.free_delivery_for_all);
+      const deliveryCharge = (freeForAll || subtotal >= minFree || baseDelivery === 0) ? 0 : baseDelivery;
       const totalAmount = subtotal + deliveryCharge;
+      const paymentMethod = document.getElementById('checkout-payment-method')?.value || 'WhatsApp Order';
 
       const user = window.authService ? window.authService.getUser() : null;
       const orderPayload = {
@@ -2250,6 +2198,7 @@ Please confirm availability and sharing delivery details. Thank you!`;
         subtotal,
         deliveryCharge,
         totalAmount,
+        paymentMethod,
         giftMessage,
         userUid: user ? user.id : null
       };
@@ -2306,6 +2255,9 @@ Thank you for shopping with *${brand}*!`;
         document.getElementById('checkout-modal').classList.add('hidden');
         closeCartDrawer();
 
+        if (paymentMethod === 'UPI' && (storeSettings.upiId || storeSettings.upi_id)) {
+          window.open(`/pay?orderId=${encodeURIComponent(orderNumber)}&noRedirect=1`, '_blank');
+        }
         const officialPhone = storeSettings.whatsappNumber || '918078864233';
         window.open(`https://wa.me/${officialPhone}?text=${encodeURIComponent(whatsappMsg)}`, '_blank');
       } catch (err) {

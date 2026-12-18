@@ -1,38 +1,32 @@
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const FALLBACK_DB_URL = Buffer.from(
-  'cG9zdGdyZXNxbDovL25lb25kYl9vd25lcjpucGdfcmFRbzJnd2pSNG54QGVwLXByb3VkLWJyb29rLWJlZDM4Zjc5LXBvb2xlci5jLTkudXMtZWFzdC0yLmF3cy5uZW9uLnRlY2gvbmVvbmRiP3NzbG1vZGU9cmVxdWlyZQ==',
-  'base64'
-).toString('utf8');
-
-const DATABASE_URL = process.env.DATABASE_URL || FALLBACK_DB_URL;
+const { db, serializeDoc } = require('../services/firebase');
 const SITE_URL = 'https://snackztin.web.app';
 
 async function generate() {
   console.log('🚀 Generating static product preview pages for WhatsApp & Social Crawlers...');
-  const pool = new Pool({
-    connectionString: DATABASE_URL,
-    ssl: { rejectUnauthorized: false }
-  });
 
   try {
-    const productsRes = await pool.query('SELECT * FROM choco_products');
-    const settingsRes = await pool.query('SELECT brand_name FROM choco_store_settings WHERE id = 1');
-    const brand = settingsRes.rows[0]?.brand_name || 'SnackzTin';
+    const [productsSnap, settingsSnap] = await Promise.all([
+      db.collection('choco_products').get(),
+      db.collection('choco_store_settings').doc('1').get()
+    ]);
+    const products = productsSnap.docs.map(serializeDoc);
+    const brand = (settingsSnap.exists && settingsSnap.data()?.brand_name) || 'SnackzTin';
 
     const indexHtmlPath = path.join(__dirname, '..', 'index.html');
     const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
     const productsDir = path.join(__dirname, '..', 'product');
-    if (!fs.existsSync(productsDir)) {
-      fs.mkdirSync(productsDir, { recursive: true });
+    if (fs.existsSync(productsDir)) {
+      fs.rmSync(productsDir, { recursive: true, force: true });
     }
+    fs.mkdirSync(productsDir, { recursive: true });
 
     let count = 0;
-    for (const p of productsRes.rows) {
+    for (const p of products) {
       const rawImg = (Array.isArray(p.images) && p.images[0]) || '';
       const imgUrl = rawImg.startsWith('http') ? rawImg : `${SITE_URL}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`;
       const pageTitle = `${p.title} — ₹${p.price} | ${brand}`;
@@ -76,8 +70,6 @@ async function generate() {
     console.log(`✅ Successfully pre-rendered ${count} product pages with Open Graph tags!`);
   } catch (err) {
     console.error('❌ Error generating product pages:', err);
-  } finally {
-    await pool.end();
   }
 }
 

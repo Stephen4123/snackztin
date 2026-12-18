@@ -1,12 +1,8 @@
-const { Pool } = require('pg');
-const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
-});
+const { db } = require('../services/firebase');
 
 const categories = [
   { id: 'cat_mix', name: 'Chocolate Mixtures & Crunch', icon: '🥜', subcategories: ['Nutty Trail Mix', 'Pretzel Crunch', 'Berry Medley', 'Roasted Seed Mix'] },
@@ -206,62 +202,96 @@ const sampleProducts = [
 ];
 
 async function seed() {
-  console.log('[ChocoLux Seed] 🚀 Seeding categories and chocolate mixtures...');
-  const schemaSql = fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8');
+  console.log('[ChocoLux Seed] 🚀 Seeding Firebase Firestore collections...');
+  const now = new Date().toISOString();
 
   try {
-    await pool.query(schemaSql);
+    // 1. Seed Store Settings
+    const settingsRef = db.collection('choco_store_settings').doc('1');
+    const settingsSnap = await settingsRef.get();
+    if (!settingsSnap.exists) {
+      await settingsRef.set({
+        id: 1,
+        brand_name: 'SnackzTin',
+        tagline: '',
+        logo_url: '/uploads/choco-1795357882540-491298133.png',
+        whatsapp_number: '918078864233',
+        contact_email: 'orders@snackztin.com',
+        contact_phone: '+91 80788 64233',
+        currency_symbol: '₹',
+        announcement_text: '🍫 Free Insulated Cold-Box Delivery on orders above ₹799 | 100% Pure Cocoa Butter',
+        min_free_shipping: 799,
+        delivery_charge: 60,
+        updated_at: now
+      });
+      console.log('[ChocoLux Seed] ✅ Seeded default store settings.');
+    }
 
-    // Seed Categories
+    // 2. Seed Default Admin Accounts
+    const pwdHash = bcrypt.hashSync('admin123', 10);
+    const defaultAdmins = [
+      {
+        id: 'admin_snackztin_1',
+        email: 'admin@snackztin.com',
+        email_lower: 'admin@snackztin.com',
+        display_name: 'SnackzTin Master Admin',
+        name: 'SnackzTin Master Admin'
+      },
+      {
+        id: 'admin_chocolux_1',
+        email: 'admin@chocolux.com',
+        email_lower: 'admin@chocolux.com',
+        display_name: 'ChocoLux Master Admin',
+        name: 'ChocoLux Master Admin'
+      }
+    ];
+    for (const adm of defaultAdmins) {
+      const admRef = db.collection('choco_users').doc(adm.id);
+      const admSnap = await admRef.get();
+      if (!admSnap.exists) {
+        await admRef.set({
+          ...adm,
+          phone: '',
+          phone_last10: '',
+          password_hash: pwdHash,
+          role: 'admin',
+          address: '',
+          city: '',
+          state: '',
+          pincode: '',
+          created_at: now,
+          updated_at: now
+        });
+      }
+    }
+    console.log('[ChocoLux Seed] ✅ Verified default admin users.');
+
+    // 3. Seed Categories
     for (const cat of categories) {
-      await pool.query(
-        `INSERT INTO choco_categories (id, name, icon, subcategories)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (name) DO UPDATE SET
-           icon = EXCLUDED.icon,
-           subcategories = EXCLUDED.subcategories,
-           updated_at = CURRENT_TIMESTAMP`,
-        [cat.id, cat.name, cat.icon, JSON.stringify(cat.subcategories)]
-      );
+      await db.collection('choco_categories').doc(cat.id).set({
+        id: cat.id,
+        name: cat.name,
+        icon: cat.icon,
+        subcategories: cat.subcategories,
+        created_at: now,
+        updated_at: now
+      }, { merge: true });
     }
-    console.log(`[ChocoLux Seed] ✅ Seeded ${categories.length} categories.`);
+    console.log(`[ChocoLux Seed] ✅ Seeded ${categories.length} categories in Firestore.`);
 
-    // Seed Products
+    // 4. Seed Products
     for (const p of sampleProducts) {
-      await pool.query(
-        `INSERT INTO choco_products (
-          id, title, category, sub_category, cocoa_percentage, mrp, price,
-          rating, review_count, featured, best_seller, new_arrival,
-          dietary, shelf_life, ingredients, description, images, variants
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12,
-          $13, $14, $15, $16, $17, $18
-        )
-        ON CONFLICT (id) DO UPDATE SET
-          title = EXCLUDED.title,
-          category = EXCLUDED.category,
-          sub_category = EXCLUDED.sub_category,
-          cocoa_percentage = EXCLUDED.cocoa_percentage,
-          mrp = EXCLUDED.mrp,
-          price = EXCLUDED.price,
-          description = EXCLUDED.description,
-          images = EXCLUDED.images,
-          variants = EXCLUDED.variants,
-          updated_at = CURRENT_TIMESTAMP`,
-        [
-          p.id, p.title, p.category, p.sub_category, p.cocoa_percentage, p.mrp, p.price,
-          p.rating, p.review_count, p.featured, p.best_seller, p.new_arrival,
-          p.dietary, p.shelf_life, p.ingredients, p.description,
-          JSON.stringify(p.images), JSON.stringify(p.variants)
-        ]
-      );
+      await db.collection('choco_products').doc(p.id).set({
+        ...p,
+        storage_instructions: 'Store in a cool, dry place between 15°C - 20°C. Keep away from direct heat.',
+        created_at: now,
+        updated_at: now
+      }, { merge: true });
     }
-    console.log(`[ChocoLux Seed] ✅ Seeded ${sampleProducts.length} chocolate & mixture products.`);
+    console.log(`[ChocoLux Seed] ✅ Seeded ${sampleProducts.length} chocolate & mixture products in Firestore.`);
   } catch (err) {
     console.error('[ChocoLux Seed] ❌ Error:', err);
-  } finally {
-    await pool.end();
+    process.exitCode = 1;
   }
 }
 

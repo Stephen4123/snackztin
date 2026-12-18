@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete UPI Payment | SnackzTin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #fbf1f4 0%, #f5dce4 100%);
+      color: #330d1a;
+      min-height: 100vh;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-3 py-6 sm:p-6">
+
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-rose-200/80 overflow-hidden">
+    <!-- Top Brand Strip -->
+    <div class="bg-gradient-to-r from-[#7a0e32] to-[#4a0920] px-6 py-5 text-white flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="pay-store-logo" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-10 h-10 rounded-full object-cover bg-white p-0.5 shrink-0" onerror="this.style.display='none'" />
+        <div class="min-w-0">
+          <h1 id="pay-brand-name" class="font-serif font-bold text-lg leading-tight truncate">SnackzTin</h1>
+          <p class="text-[11px] text-rose-200 font-semibold tracking-wider uppercase">Secure UPI Payment</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold shrink-0">🔒 100% Verified</span>
+    </div>
+
+    <!-- Main Body -->
+    <div id="pay-loading" class="p-8 text-center space-y-3">
+      <div class="w-10 h-10 border-4 border-rose-200 border-t-[#7a0e32] rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm font-semibold text-rose-900/70">Preparing exact UPI payment details...</p>
+    </div>
+
+    <div id="pay-error" class="hidden p-6 sm:p-8 text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 text-[#7a0e32] flex items-center justify-center text-2xl">⚠️</div>
+      <h2 class="font-serif font-bold text-xl text-rose-950" id="pay-error-title">Unable to Load Payment</h2>
+      <p class="text-sm text-rose-900/75" id="pay-error-desc">Please verify your order link or contact our support on WhatsApp.</p>
+      <a href="/" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#7a0e32] text-white text-xs font-bold hover:bg-[#5e0926] transition">Return to Store</a>
+    </div>
+
+    <div id="pay-content" class="hidden p-5 sm:p-7 space-y-5">
+      <!-- Order & Amount Card -->
+      <div class="bg-[#fff7f9] border border-rose-200/80 rounded-2xl p-4 text-center space-y-1.5">
+        <p id="order-ref-label" class="text-xs font-mono font-bold text-[#7a0e32] tracking-wide uppercase">Order Ref: #--</p>
+        <div class="flex items-baseline justify-center gap-1">
+          <span class="text-2xl font-bold text-rose-950">₹</span>
+          <span id="amount-display" class="text-4xl font-extrabold text-rose-950 tracking-tight">0.00</span>
+        </div>
+        <p id="customer-name-display" class="text-xs text-rose-900/75 font-medium"></p>
+      </div>
+
+      <!-- Paid State Notice -->
+      <div id="already-paid-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-2">
+        <div class="text-3xl">✅</div>
+        <h3 class="font-bold text-emerald-900 text-base">Order Payment Completed</h3>
+        <p class="text-xs text-emerald-800/80">Thank you! There is no pending balance remaining on this order.</p>
+      </div>
+
+      <!-- QR Code Section -->
+      <div id="qr-container" class="text-center space-y-3">
+        <div class="inline-block p-3 bg-white rounded-2xl border-2 border-rose-100 shadow-sm">
+          <img id="qr-image" src="" alt="UPI Payment QR Code" class="w-52 h-52 sm:w-56 sm:h-56 mx-auto rounded-lg object-contain" />
+        </div>
+        <p class="text-[11px] text-rose-900/70 font-medium">Scan with <strong>GPay, PhonePe, Paytm, BHIM</strong> or any UPI app — amount is locked automatically.</p>
+
+        <!-- Copy UPI ID Bar -->
+        <div class="flex items-center justify-between gap-2 bg-rose-50/70 border border-rose-200/80 rounded-xl px-3.5 py-2.5 text-left">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-rose-800/70">Merchant UPI ID</p>
+            <p id="upi-id-text" class="text-xs font-mono font-bold text-rose-950 truncate">--</p>
+          </div>
+          <button id="copy-upi-btn" type="button" class="px-3 py-1.5 text-[11px] font-bold bg-[#330d1a] hover:bg-[#4a0920] text-white rounded-lg cursor-pointer transition shrink-0">
+            Copy UPI
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="space-y-2.5 pt-1">
+        <a id="pay-upi-btn" href="#"
+          class="w-full py-3.5 px-5 bg-gradient-to-r from-[#7a0e32] to-[#5e0926] hover:opacity-95 text-white font-extrabold rounded-2xl text-sm sm:text-base shadow-lg shadow-rose-900/20 transition flex items-center justify-center gap-2.5 cursor-pointer">
+          <span>📲</span>
+          <span>1-Tap Pay via UPI App</span>
+        </a>
+
+        <a id="share-wa-btn" href="#" target="_blank" rel="noopener"
+          class="hidden w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+          <span>💬</span>
+          <span>Confirm Payment Screenshot on WhatsApp</span>
+        </a>
+
+        <div class="flex items-center justify-between gap-2 pt-2 text-xs font-semibold">
+          <a id="view-receipt-link" href="/" class="text-[#7a0e32] hover:underline flex items-center gap-1">
+            <span>🧾 View Order Receipt</span>
+          </a>
+          <a href="/" class="text-rose-900/70 hover:text-[#7a0e32]">← Back to Store</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-4 text-[11px] text-rose-950/60 font-medium text-center">Powered by <span id="footer-brand">SnackzTin</span> • Instant Zero-Fee UPI Checkout</p>
+
+  <script src="/js/config.js"></script>
+  <script>
+    const API_BASE = typeof window.getBackendBaseUrl === 'function' ? window.getBackendBaseUrl() : '';
+
+    function showError(title, desc) {
+      document.getElementById('pay-loading').classList.add('hidden');
+      document.getElementById('pay-error').classList.remove('hidden');
+      document.getElementById('pay-error-title').textContent = title;
+      document.getElementById('pay-error-desc').textContent = desc;
+    }
+
+    async function initPaymentPage() {
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('orderId') || params.get('id') || '';
+      const customAmount = params.get('amount');
+
+      try {
+        const settingsRes = await fetch(`${API_BASE}/api/settings`);
+        const settings = settingsRes.ok ? await settingsRes.json() : {};
+
+        const brandName = settings.brandName || settings.brand_name || 'SnackzTin';
+        const upiId = (settings.upiId || settings.upi_id || '').trim();
+        const logoUrl = settings.logoUrl || settings.logo_url || '/uploads/choco-1795357882540-491298133.png';
+        const waPhone = (settings.whatsappNumber || settings.whatsapp_number || '').replace(/[^0-9]/g, '');
+
+        document.title = `Pay ${brandName} | Secure UPI`;
+        document.getElementById('pay-brand-name').textContent = brandName;
+        document.getElementById('footer-brand').textContent = brandName;
+        const logoImg = document.getElementById('pay-store-logo');
+        if (logoImg && logoUrl) {
+          logoImg.src = logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl.startsWith('/') ? '' : '/'}${logoUrl}`;
+        }
+
+        if (!upiId) {
+          return showError('UPI ID Not Configured', 'The store owner has not configured a merchant UPI ID yet. Please check back or contact us on WhatsApp.');
+        }
+
+        let order = null;
+        if (orderId) {
+          const ordRes = await fetch(`${API_BASE}/api/orders/${encodeURIComponent(orderId)}`);
+          if (ordRes.ok) {
+            order = await ordRes.json();
+          } else if (!customAmount) {
+            return showError('Order Not Found', `We could not find order "${orderId}". Check the link sent to you on WhatsApp.`);
+          }
+        } else if (!customAmount) {
+          return showError('Missing Order Reference', 'Please open this page using the payment link from your order or WhatsApp.');
+        }
+
+        const ordNumber = order?.order_number || order?.orderNumber || orderId || 'PAY';
+        const ordSub = parseFloat(order?.subtotal ?? 0) || 0;
+        const ordDisc = parseFloat(order?.discount ?? 0) || 0;
+        const ordDeliv = parseFloat(order?.delivery_charge ?? order?.deliveryCharge ?? 0) || 0;
+        const computedTotal = Math.max(0, +(ordSub - ordDisc + ordDeliv).toFixed(2));
+        const storedTotal = parseFloat(order?.total_amount ?? order?.totalAmount);
+        const totalAmount = order
+          ? ((ordSub > 0 || ordDeliv > 0 || ordDisc > 0) ? computedTotal : Math.max(0, !isNaN(storedTotal) ? storedTotal : 0))
+          : (parseFloat(customAmount) || 0);
+
+        const payStatus = String(order?.payment_status || order?.paymentStatus || 'Pending').trim().toLowerCase();
+        const isPaid = payStatus === 'paid' || payStatus === 'verified';
+        let paidAmount = order ? Math.max(0, parseFloat(order.paid_amount ?? order.paid_amount ?? 0) || 0) : 0;
+        if (isPaid && paidAmount <= 0) paidAmount = totalAmount;
+        paidAmount = Math.min(totalAmount, paidAmount);
+        const remainingAmount = order ? (isPaid ? 0 : Math.max(0, +(totalAmount - paidAmount).toFixed(2))) : totalAmount;
+        const payableAmount = customAmount ? (parseFloat(customAmount) || 0) : remainingAmount;
+        const isPartial = Boolean(order && !isPaid && paidAmount > 0 && remainingAmount > 0);
+        const fixedAmount = Number(payableAmount).toFixed(2);
+        const customerName = order?.customer?.name || order?.customer_name || '';
+
+        document.getElementById('pay-loading').classList.add('hidden');
+        document.getElementById('pay-content').classList.remove('hidden');
+
+        document.getElementById('order-ref-label').textContent = `Order Ref: #${ordNumber}`;
+        document.getElementById('amount-display').textContent = fixedAmount;
+        if (isPartial) {
+          document.getElementById('customer-name-display').textContent = `${customerName ? customerName + ' • ' : ''}Total: ₹${totalAmount} • Paid: ₹${paidAmount} • Balance: ₹${fixedAmount}`;
+        } else if (customerName) {
+          document.getElementById('customer-name-display').textContent = `Customer: ${customerName} • Exact Amount: ₹${fixedAmount}`;
+        }
+
+        const payBtn = document.getElementById('pay-upi-btn');
+        const qrContainer = document.getElementById('qr-container');
+        const qrImg = document.getElementById('qr-image');
+        const receiptLink = document.getElementById('view-receipt-link');
+        receiptLink.href = `/?orderId=${encodeURIComponent(ordNumber)}`;
+
+        if (order && (isPaid || remainingAmount <= 0) && !customAmount) {
+          qrContainer.classList.add('hidden');
+          document.getElementById('already-paid-box').classList.remove('hidden');
+          payBtn.href = `/?orderId=${encodeURIComponent(ordNumber)}`;
+          payBtn.className = 'w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer';
+          payBtn.innerHTML = '<span>🧾</span><span>View Official Receipt</span>';
+          document.getElementById('customer-name-display').textContent = `${customerName ? customerName + ' • ' : ''}Fully Paid (₹${totalAmount})`;
+          return;
+        }
+
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(brandName)}&am=${fixedAmount}&cu=INR&tn=${encodeURIComponent('Order #' + ordNumber)}`;
+        const qrFallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&color=330d1a&data=${encodeURIComponent(upiUrl)}`;
+        const qrImageUrl = `${API_BASE}/api/pay/qr?orderId=${encodeURIComponent(ordNumber)}&amount=${encodeURIComponent(fixedAmount)}`;
+
+        payBtn.href = upiUrl;
+        qrImg.onerror = () => { if (qrImg.src !== qrFallbackUrl) qrImg.src = qrFallbackUrl; };
+        qrImg.src = qrImageUrl;
+        document.getElementById('upi-id-text').textContent = upiId;
+
+        if (waPhone) {
+          const shareBtn = document.getElementById('share-wa-btn');
+          const msg = `Hi ${brandName}, I have just paid ₹${fixedAmount} via UPI for Order #${ordNumber}. Attaching payment screenshot.`;
+          shareBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+          shareBtn.classList.remove('hidden');
+        }
+
+        document.getElementById('copy-upi-btn').onclick = () => {
+          navigator.clipboard.writeText(upiId).then(() => {
+            const btn = document.getElementById('copy-upi-btn');
+            btn.textContent = '✓ Copied!';
+            btn.className = 'px-3 py-1.5 text-[11px] font-bold bg-emerald-600 text-white rounded-lg cursor-pointer transition shrink-0';
+            setTimeout(() => {
+              btn.textContent = 'Copy UPI';
+              btn.className = 'px-3 py-1.5 text-[11px] font-bold bg-[#330d1a] hover:bg-[#4a0920] text-white rounded-lg cursor-pointer transition shrink-0';
+            }, 2000);
+          });
+        };
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile && !params.get('noRedirect')) {
+          setTimeout(() => { window.location.href = upiUrl; }, 700);
+        }
+      } catch (err) {
+        console.error('Payment init error:', err);
+        showError('Connection Error', err.message || 'Unable to load payment details.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initPaymentPage);
+  </script>
+</body>
+</html>
