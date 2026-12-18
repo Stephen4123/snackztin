@@ -441,6 +441,13 @@
     return isLocal && protocol.startsWith('http') && port && !['5500', '5501', '5173', '4173', '8080'].includes(port);
   }
 
+  function getExpressBackendUrl(endpoint) {
+    if (isLocalExpressServer()) return endpoint;
+    if (typeof global.apiUrl === 'function') return global.apiUrl(endpoint);
+    const clean = String(endpoint || '').startsWith('/') ? endpoint : `/${endpoint}`;
+    return `https://snackztin.onrender.com${clean}`;
+  }
+
   async function generateQrDataUrl(text) {
     if (global.QRCode && typeof global.QRCode.toDataURL === 'function') {
       return await global.QRCode.toDataURL(text, { width: 420, margin: 2 });
@@ -554,12 +561,18 @@
         });
       }
 
-      // 2. AUTHENTICATION (Use local Express JWT when running on local server so WhatsApp admin endpoints work seamlessly)
-      if (isLocalExpressServer() && (path === '/api/auth/login' || path === '/api/auth/me' || path === '/api/auth/logout')) {
+      // 2. AUTHENTICATION (Try Express backend JWT first on both local & Render so WhatsApp endpoints stay authenticated)
+      if (path === '/api/auth/login' || path === '/api/auth/me' || path === '/api/auth/logout') {
         try {
-          const localRes = await fetch(path + (queryStr ? `?${queryStr}` : ''), options);
-          if (localRes.status !== 404 && localRes.status < 500) {
-            return localRes;
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+          const backendRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), {
+            ...options,
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (backendRes.status < 500) {
+            return backendRes;
           }
         } catch (_) {}
       }
@@ -964,17 +977,15 @@
           }
         }
 
-        // If running alongside local Express WhatsApp daemon, fire non-blocking local notification
-        if (isLocalExpressServer()) {
-          fetch(`/api/orders/${encodeURIComponent(orderId)}/notify-whatsapp`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(getActiveToken(options.headers) ? { Authorization: `Bearer ${getActiveToken(options.headers)}` } : {})
-            },
-            body: JSON.stringify({ status: 'Pending' })
-          }).catch(() => {});
-        }
+        // Fire non-blocking WhatsApp notification on Express backend (local or Render)
+        fetch(getExpressBackendUrl(`/api/orders/${encodeURIComponent(orderId)}/notify-whatsapp`), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(getActiveToken(options.headers) ? { Authorization: `Bearer ${getActiveToken(options.headers)}` } : {})
+          },
+          body: JSON.stringify({ status: 'Pending' })
+        }).catch(() => {});
 
         return makeResponse({ success: true, message: 'Order created successfully', order: createdOrder }, 201);
       }
@@ -1067,8 +1078,8 @@
           if (note !== undefined && note !== '') updates.remarks = note;
           const updated = await restPatchDoc(COLS.ORDERS, ordId, updates);
 
-          if (!silent && isLocalExpressServer()) {
-            fetch(`/api/orders/${encodeURIComponent(ordId)}/notify-whatsapp`, {
+          if (!silent) {
+            fetch(getExpressBackendUrl(`/api/orders/${encodeURIComponent(ordId)}/notify-whatsapp`), {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -1199,6 +1210,10 @@
             paidAmount,
             remainingAmount
           });
+        }
+
+        if (sub === 'notify-whatsapp' || sub === 'send-payment-request' || sub === 'send-receipt') {
+          return await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
         }
       }
 
@@ -1409,30 +1424,37 @@
         }
       }
 
-      // 8. WHATSAPP ENDPOINTS (Only active when local Express server.js is running)
-      if (isLocalExpressServer()) {
-        return await fetch(path + (queryStr ? `?${queryStr}` : ''), options);
+      // 8. WHATSAPP ENDPOINTS (Route cleanly to Express backend locally OR on Render production)
+      if (path.startsWith('/api/whatsapp')) {
+        try {
+          const waRes = await fetch(getExpressBackendUrl(path + (queryStr ? `?${queryStr}` : '')), options);
+          if (waRes.status === 401 && path === '/api/whatsapp/status') {
+            return makeResponse({
+              connected: false,
+              phone: null,
+              qr: null,
+              autoNotify: false,
+              authRequired: true,
+              error: 'Session token expired for live WhatsApp backend. Please sign out and sign back in.'
+            }, 200);
+          }
+          return waRes;
+        } catch (waErr) {
+          if (path === '/api/whatsapp/queue') {
+            const qDocs = await restGetCollection(COLS.MESSAGES).catch(() => []);
+            const unsent = qDocs.filter(m => !m.sent);
+            return makeResponse({ unsentCount: unsent.length, items: unsent });
+          }
+          return makeResponse({
+            connected: false,
+            phone: null,
+            qr: null,
+            autoNotify: false,
+            backendWaking: true,
+            error: waErr.message || 'Connecting to WhatsApp backend server...'
+          }, 200);
+        }
       }
-
-      if (path === '/api/whatsapp/status') {
-        return makeResponse({
-          connected: false,
-          phone: null,
-          qr: null,
-          autoNotify: false,
-          standaloneMode: true
-        });
-      }
-      if (path === '/api/whatsapp/queue') {
-        return makeResponse({ unsentCount: 0, items: [] });
-      }
-      if (path === '/api/whatsapp/groups') {
-        return makeResponse({ groups: [] });
-      }
-      return makeResponse({
-        success: false,
-        error: 'WhatsApp Web socket requires the local Node server (runs purely on Firebase Hosting right now).'
-      }, 200);
     } catch (err) {
       console.error('[FirebaseStore] Error:', err);
       return makeResponse({ error: err.message || 'Firebase request failed' }, 500);

@@ -9,6 +9,7 @@
   <script src="js/firebase-config.js"></script>
   <script src="js/firebase-store.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/custom-dropdown.js"></script>
   <link id="admin-favicon" rel="icon" type="image/png" href="/uploads/choco-1795357882540-491298133.png">
   <title id="admin-doc-title">SnackzTin — Admin Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -84,18 +85,53 @@
       color: #ffffff !important;
     }
     .desktop-nav-active {
-      background: linear-gradient(90deg, #7a0e32 0%, #a21343 100%) !important;
+      background: linear-gradient(90deg, #a21343 0%, #c81e5a 100%) !important;
       color: #ffffff !important;
-      box-shadow: 0 8px 20px -6px rgba(122, 14, 50, 0.4);
+      box-shadow: 0 8px 20px -4px rgba(200, 30, 90, 0.45);
     }
     .desktop-nav-idle {
-      background: #ffffff !important;
-      color: #4a0920 !important;
-      border: 1px solid #f4dce3;
+      background: transparent !important;
+      color: #e9d5de !important;
     }
     .desktop-nav-idle:hover {
-      background: #fdf0f3 !important;
-      border-color: #d7a9b8;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+    }
+    /* Floating Row Actions Popover Menu */
+    #admin-row-actions-menu {
+      position: fixed;
+      z-index: 90;
+      min-width: 196px;
+      background: #ffffff;
+      border: 1px solid #f0dce3;
+      border-radius: 16px;
+      box-shadow: 0 16px 36px -8px rgba(45, 6, 27, 0.22), 0 4px 12px rgba(0, 0, 0, 0.06);
+      padding: 6px;
+    }
+    .row-action-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #330d1a;
+      text-align: left;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .row-action-item:hover {
+      background: #fdf0f3;
+      color: #7a0e32;
+    }
+    .row-action-item.danger {
+      color: #be123c;
+    }
+    .row-action-item.danger:hover {
+      background: #fff1f2;
+      color: #9f1239;
     }
     .luxury-card {
       background: rgba(255, 255, 255, 0.96);
@@ -285,42 +321,37 @@
   <!-- ADMIN DASHBOARD CONTAINER -->
   <div id="admin-app" class="flex-1 flex flex-col min-h-screen">
 
-    <!-- TOP NAVBAR -->
-    <header class="text-white border-b border-white/10 sticky top-0 z-40 shadow-md" style="background: linear-gradient(90deg, #2d061b 0%, #5b0823 55%, #2d061b 100%);">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button id="mobile-drawer-toggle" onclick="openAdminDrawer()" class="md:hidden p-2 -ml-1 text-white hover:bg-white/10 rounded-xl flex items-center justify-center transition-colors shrink-0" aria-label="Open Navigation Drawer">
+    <!-- MOBILE TOP NAVBAR (< md) -->
+    <header class="md:hidden text-white border-b border-white/10 sticky top-0 z-40 shadow-md" style="background: linear-gradient(90deg, #2d061b 0%, #5b0823 55%, #2d061b 100%);">
+      <div class="px-3 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="mobile-drawer-toggle" onclick="openAdminDrawer()" class="p-2 -ml-1 text-white hover:bg-white/10 rounded-xl flex items-center justify-center transition-colors shrink-0" aria-label="Open Navigation Drawer">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
 
-          <div id="admin-header-logo-container" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
-            <img id="admin-header-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.classList.add('hidden'); document.getElementById('admin-header-logo-emoji').classList.remove('hidden');">
-            <span id="admin-header-logo-emoji" class="text-xl sm:text-2xl hidden">🍫</span>
+          <div id="admin-header-logo-container" class="w-8 h-8 rounded-full bg-white border-2 border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+            <img id="admin-header-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-0.5" onerror="this.classList.add('hidden'); document.getElementById('admin-header-logo-emoji').classList.remove('hidden');">
+            <span id="admin-header-logo-emoji" class="text-lg hidden">🍫</span>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <span id="header-brand-title" class="font-serif text-sm sm:text-xl font-bold tracking-tight text-white truncate">SnackzTin</span>
-              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-300/20 text-amber-300 border border-amber-300/35 shrink-0">Admin</span>
-            </div>
-            <p class="text-[10px] sm:text-[11px] text-rose-200/80 hidden sm:block truncate">Live PostgreSQL Storefront &amp; WhatsApp Control Hub</p>
+            <span id="header-brand-title" class="font-serif text-sm font-bold tracking-tight text-white truncate block">SnackzTin</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <span id="admin-user-email-badge" class="hidden lg:inline-block text-[11px] font-medium text-rose-200/90 px-2.5 py-1 rounded-full bg-white/10"></span>
-          <a href="/" target="_blank" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-200 flex items-center gap-1 transition-colors">
-            <span class="hidden sm:inline">Storefront</span>
-            <span class="sm:hidden">Shop</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="admin-user-email-badge" class="hidden"></span>
+          <a href="/" target="_blank" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-200 flex items-center gap-1 transition-colors">
+            <span>Shop</span>
             <span class="text-[10px]">↗</span>
           </a>
-          <button id="logout-btn" class="text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-rose-500/25 text-rose-100 hover:bg-rose-500/40 transition-colors cursor-pointer">
+          <button id="logout-btn" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-rose-500/25 text-rose-100 hover:bg-rose-500/40 transition-colors cursor-pointer">
             Log Out
           </button>
         </div>
       </div>
 
       <!-- Quick Mobile Horizontal Pill Tabs (Extra fast switching on small screens) -->
-      <div class="md:hidden border-t border-white/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#2d061b]/80">
+      <div class="border-t border-white/10 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#2d061b]/80">
         <button data-tab="tab-analytics" onclick="setActiveTab('tab-analytics')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#a21343] text-white transition">📊 Analytics</button>
         <button data-tab="tab-orders" onclick="setActiveTab('tab-orders')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">🛒 Orders</button>
         <button data-tab="tab-products" onclick="setActiveTab('tab-products')" class="mobile-pill-tab flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 text-rose-100 transition">📦 Products</button>
@@ -334,45 +365,88 @@
       </div>
     </header>
 
-    <!-- MAIN BODY WITH SIDEBAR TABS -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full grid grid-cols-1 md:grid-cols-5 gap-5 md:gap-8">
+    <!-- FULL-WIDTH WORKSPACE WITH FIXED LUXURY BURGUNDY SIDEBAR -->
+    <div class="flex-1 flex flex-col md:flex-row w-full min-h-screen">
 
       <!-- DESKTOP SIDEBAR NAVIGATION -->
-      <aside id="admin-desktop-sidebar" class="hidden md:block md:col-span-1 space-y-1.5">
-        <button data-tab="tab-analytics" class="nav-tab active w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-active cursor-pointer">
-          <span>📊</span><span>Analytics Overview</span>
-        </button>
-        <button data-tab="tab-products" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>📦</span><span>Products (CRUD)</span>
-        </button>
-        <button data-tab="tab-categories" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>🏷️</span><span>Categories &amp; Subcats</span>
-        </button>
-        <button data-tab="tab-inventory" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>📋</span><span>Inventory &amp; Stock</span>
-        </button>
-        <button data-tab="tab-stock-ledger" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>📥</span><span>Stock Ledger</span>
-        </button>
-        <button data-tab="tab-wholesale" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>🧾</span><span>Wholesale &amp; Profit</span>
-        </button>
-        <button data-tab="tab-orders" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>🛒</span><span>Orders &amp; UPI Pay</span>
-        </button>
-        <button data-tab="tab-settings" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>⚙️</span><span>Store, Banner &amp; UPI</span>
-        </button>
-        <button data-tab="tab-whatsapp" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>💬</span><span>WhatsApp &amp; Broadcast</span>
-        </button>
-        <button data-tab="tab-users" class="nav-tab w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
-          <span>👥</span><span>Admin Users</span>
-        </button>
+      <aside id="admin-desktop-sidebar" class="hidden md:flex md:flex-col md:w-56 lg:w-60 shrink-0 luxury-sidebar text-white sticky top-0 h-screen z-30">
+        <div class="px-4 py-4 border-b border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white border-2 border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+            <img id="admin-sidebar-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-1" onerror="this.classList.add('hidden'); document.getElementById('admin-sidebar-logo-emoji').classList.remove('hidden');">
+            <span id="admin-sidebar-logo-emoji" class="text-xl hidden">🍫</span>
+          </div>
+          <div class="min-w-0">
+            <span id="sidebar-brand-title" class="font-serif text-base font-bold text-white block leading-tight truncate">SnackzTin</span>
+            <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-300 block">Admin Studio</span>
+          </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto custom-scrollbar p-2.5 space-y-1">
+          <button data-tab="tab-analytics" class="nav-tab active w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-active cursor-pointer">
+            <span class="text-sm">📊</span><span>Analytics Overview</span>
+          </button>
+          <button data-tab="tab-products" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">📦</span><span>Products (CRUD)</span>
+          </button>
+          <button data-tab="tab-categories" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">🏷️</span><span>Categories &amp; Subcats</span>
+          </button>
+          <button data-tab="tab-orders" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">🛒</span><span>Orders Management</span>
+          </button>
+          <button data-tab="tab-inventory" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">📋</span><span>Inventory &amp; Stock</span>
+          </button>
+          <button data-tab="tab-stock-ledger" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">📥</span><span>Stock Ledger</span>
+          </button>
+          <button data-tab="tab-wholesale" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">🧾</span><span>Wholesale &amp; Profit</span>
+          </button>
+          <button data-tab="tab-settings" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">⚙️</span><span>Store &amp; Branding Settings</span>
+          </button>
+          <button data-tab="tab-whatsapp" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">💬</span><span>WhatsApp Automation</span>
+          </button>
+          <button data-tab="tab-users" class="nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all desktop-nav-idle cursor-pointer">
+            <span class="text-sm">👥</span><span>Admin Users</span>
+          </button>
+        </nav>
+
+        <div class="p-3 border-t border-white/10 space-y-2.5" style="background: rgba(27, 3, 16, 0.85);">
+          <a href="/" target="_blank" class="w-full flex items-center justify-center gap-2 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-amber-300/35 text-amber-200 text-xs font-bold transition-colors">
+            <span>🌐 View Storefront</span>
+          </a>
+          <div class="flex items-center justify-between gap-2 px-1 pt-0.5">
+            <span id="admin-sidebar-user-label" class="text-[11px] font-semibold text-rose-100/90 truncate">Admin</span>
+            <button type="button" onclick="handleLogout()" class="text-[11px] font-bold text-rose-200 hover:text-white cursor-pointer shrink-0 transition-colors">
+              Sign Out
+            </button>
+          </div>
+        </div>
       </aside>
 
-      <!-- TAB CONTENTS -->
-      <main class="col-span-1 md:col-span-4 min-w-0">
+      <!-- RIGHT MAIN WORKSPACE -->
+      <div class="flex-1 min-w-0 flex flex-col">
+
+        <!-- DESKTOP TOP BREADCRUMB BAR -->
+        <div class="hidden md:flex items-center justify-between px-5 lg:px-6 h-12 border-b border-[#f4dce3] bg-white/80 backdrop-blur-xs sticky top-0 z-20">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-[#8d6673] font-medium">Admin</span>
+            <span class="text-[#d7a9b8]">/</span>
+            <span class="font-bold text-[#330d1a] uppercase tracking-wider text-[11px]">LIVE CONTROL</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="admin-desktop-user-badge" class="inline-flex items-center gap-2 text-[11px] font-bold text-[#330d1a] px-3 py-1 rounded-full bg-white border border-[#ecd7df] shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="admin-desktop-user-text">Admin</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- TAB CONTENTS -->
+        <main class="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-4 sm:py-5">
 
         <!-- ============================================== -->
         <!-- TAB 1: ANALYTICS OVERVIEW -->
@@ -517,16 +591,16 @@
           <div id="admin-products-mobile-list" class="md:hidden space-y-3"></div>
 
           <!-- Desktop Products Table (md+) -->
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Product</th>
-                    <th class="p-4">Category</th>
-                    <th class="p-4">Pricing &amp; Cost</th>
-                    <th class="p-4">Variants &amp; Stock</th>
-                    <th class="p-4 text-right">Actions</th>
+                    <th class="px-3 py-3">Product</th>
+                    <th class="px-3 py-3">Category</th>
+                    <th class="px-3 py-3">Pricing &amp; Cost</th>
+                    <th class="px-3 py-3">Variants &amp; Stock</th>
+                    <th class="px-3 py-3 text-center w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="admin-products-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -581,15 +655,15 @@
           <div id="admin-categories-mobile-list" class="md:hidden space-y-2.5"></div>
 
           <!-- Desktop Categories Table -->
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Icon</th>
-                    <th class="p-4">Category Name</th>
-                    <th class="p-4">Subcategories</th>
-                    <th class="p-4 text-right">Actions</th>
+                    <th class="px-3 py-3">Icon</th>
+                    <th class="px-3 py-3">Category Name</th>
+                    <th class="px-3 py-3">Subcategories</th>
+                    <th class="px-3 py-3 text-center w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="admin-categories-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -617,16 +691,16 @@
             </div>
           </div>
           <div id="inventory-mobile-list" class="md:hidden space-y-3"></div>
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Product</th>
-                    <th class="p-4">Category</th>
-                    <th class="p-4">Variants &amp; Stock Breakdown</th>
-                    <th class="p-4">Total Stock</th>
-                    <th class="p-4 text-right">Action</th>
+                    <th class="px-3 py-3">Product</th>
+                    <th class="px-3 py-3">Category</th>
+                    <th class="px-3 py-3">Variants &amp; Stock Breakdown</th>
+                    <th class="px-3 py-3">Total Stock</th>
+                    <th class="px-3 py-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="inventory-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -664,17 +738,17 @@
           </div>
 
           <div id="stock-ledger-mobile-list" class="md:hidden space-y-3"></div>
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Product</th>
-                    <th class="p-4">Supplier / Status</th>
-                    <th class="p-4">Original</th>
-                    <th class="p-4">Sold</th>
-                    <th class="p-4">Remaining</th>
-                    <th class="p-4 text-right">Actions</th>
+                    <th class="px-3 py-3">Product</th>
+                    <th class="px-3 py-3">Supplier / Status</th>
+                    <th class="px-3 py-3">Original</th>
+                    <th class="px-3 py-3">Sold</th>
+                    <th class="px-3 py-3">Remaining</th>
+                    <th class="px-3 py-3 text-center w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="stock-ledger-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -700,17 +774,17 @@
           </div>
 
           <div id="wholesale-mobile-list" class="md:hidden space-y-3"></div>
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Product</th>
-                    <th class="p-4">Selling Price</th>
-                    <th class="p-4">Wholesale Cost (₹)</th>
-                    <th class="p-4">Supplier</th>
-                    <th class="p-4">Margin / Sold Profit</th>
-                    <th class="p-4 text-right">Save</th>
+                    <th class="px-3 py-3">Product</th>
+                    <th class="px-3 py-3">Selling Price</th>
+                    <th class="px-3 py-3">Wholesale Cost (₹)</th>
+                    <th class="px-3 py-3">Supplier</th>
+                    <th class="px-3 py-3">Margin / Sold Profit</th>
+                    <th class="px-3 py-3 text-right">Save</th>
                   </tr>
                 </thead>
                 <tbody id="wholesale-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -722,23 +796,23 @@
         <!-- ============================================== -->
         <!-- TAB 7: ORDERS & UPI PAYMENTS MANAGEMENT -->
         <!-- ============================================== -->
-        <section id="tab-orders" class="tab-pane hidden space-y-5 sm:space-y-6">
+        <section id="tab-orders" class="tab-pane hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a]">Orders &amp; UPI Payments</h2>
-              <p class="text-xs text-[#6d4b57] mt-0.5">Manage order statuses, partial/UPI payments, print receipts, and dispatch WhatsApp QR requests.</p>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#fdf0f3] border border-[#f5dfe5] text-[#a21343] flex items-center justify-center text-lg shrink-0 shadow-2xs">
+                🛒
+              </div>
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#330d1a] leading-tight">Orders Management</h2>
+                <p class="text-xs text-[#6d4b57] mt-0.5">Manage order lifecycle, payment verification, courier remarks &amp; WhatsApp notifications.</p>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="order-search-input" placeholder="Search order ID / customer..."
-                class="flex-1 sm:w-44 px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs focus:outline-none focus:border-[#7a0e32]">
-              <select id="order-payment-filter" onchange="filterAndRenderOrders()" class="px-3 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-semibold text-[#330d1a]">
-                <option value="All">All Payments</option>
-                <option value="Unpaid">Pending / Partial Due</option>
-                <option value="Paid">Fully Paid</option>
-              </select>
-              <button onclick="exportOrdersCsv()" class="px-3 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-bold text-[#4a0920] hover:border-[#7a0e32] cursor-pointer">📥 CSV</button>
-              <button onclick="loadAdminOrders(true)" class="px-3.5 py-2 bg-white border border-[#ecd7df] rounded-full text-xs font-bold text-[#4a0920] hover:border-[#7a0e32] cursor-pointer">
-                Refresh 🔄
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="loadAdminOrders(true)" class="px-3.5 py-2 bg-white border border-[#ecd7df] rounded-xl text-xs font-bold text-[#4a0920] hover:border-[#7a0e32] shadow-2xs cursor-pointer transition">
+                🔄 Refresh
+              </button>
+              <button onclick="exportOrdersCsv()" class="px-4 py-2 rounded-xl luxury-btn-primary text-xs font-bold cursor-pointer transition">
+                📥 Export Orders CSV
               </button>
             </div>
           </div>
@@ -757,21 +831,41 @@
           </div>
           <input type="hidden" id="order-status-filter" value="All">
 
+          <!-- Search & Filter Toolbar Card -->
+          <div class="luxury-card rounded-2xl p-2.5 flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#8d6673]">🔍</span>
+              <input type="text" id="order-search-input" placeholder="Search Order #, customer name, or phone..."
+                class="w-full pl-8 pr-3.5 py-2 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl text-xs focus:outline-none focus:border-[#7a0e32] focus:bg-white transition">
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#8d6673] hidden sm:inline">Payment Status:</span>
+              <select id="order-payment-filter" onchange="filterAndRenderOrders()" class="px-3 py-2 bg-white border border-[#ecd7df] rounded-xl text-xs font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
+                <option value="All">All Statuses</option>
+                <option value="Unpaid">Pending / Partial Due</option>
+                <option value="Paid">Fully Paid</option>
+              </select>
+            </div>
+            <button type="button" onclick="resetOrderFilters()" class="px-3 py-2 bg-white border border-[#ecd7df] hover:border-[#7a0e32] rounded-xl text-xs font-bold text-[#4a0920] cursor-pointer transition">
+              ↺ Reset
+            </button>
+          </div>
+
           <!-- Mobile Orders Cards (< md) -->
           <div id="admin-orders-mobile-list" class="md:hidden space-y-3"></div>
 
           <!-- Desktop Orders Table (md+) -->
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Order ID</th>
-                    <th class="p-4">Customer</th>
-                    <th class="p-4">Items &amp; Courier</th>
-                    <th class="p-4">Payment &amp; Balance</th>
-                    <th class="p-4">Order Status</th>
-                    <th class="p-4 text-right">Actions</th>
+                    <th class="px-3 py-3">Order ID</th>
+                    <th class="px-3 py-3">Customer Details</th>
+                    <th class="px-3 py-3">Items &amp; Courier</th>
+                    <th class="px-3 py-3">Payment &amp; Balance</th>
+                    <th class="px-3 py-3">Order Status</th>
+                    <th class="px-3 py-3 text-center w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="admin-orders-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -1127,16 +1221,16 @@
           </div>
 
           <div id="admin-users-mobile-list" class="md:hidden space-y-3"></div>
-          <div class="hidden md:block luxury-card rounded-3xl overflow-hidden">
+          <div class="hidden md:block luxury-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto custom-scrollbar">
               <table class="w-full text-left text-xs">
-                <thead class="bg-[#fdf0f3] text-[#4a0920] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
+                <thead class="bg-[#fdf0f3]/90 text-[#7a0e32] text-[11px] uppercase font-bold tracking-wider border-b border-[#f4dce3]">
                   <tr>
-                    <th class="p-4">Name</th>
-                    <th class="p-4">Email / Phone</th>
-                    <th class="p-4">Role</th>
-                    <th class="p-4">Status</th>
-                    <th class="p-4 text-right">Actions</th>
+                    <th class="px-3 py-3">Name</th>
+                    <th class="px-3 py-3">Email / Phone</th>
+                    <th class="px-3 py-3">Role</th>
+                    <th class="px-3 py-3">Status</th>
+                    <th class="px-3 py-3 text-center w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="admin-users-table-body" class="divide-y divide-[#f8ebef]"></tbody>
@@ -1145,9 +1239,13 @@
           </div>
         </section>
 
-      </main>
+        </main>
+      </div>
     </div>
   </div>
+
+  <!-- FLOATING THREE-DOTS ROW ACTIONS POPOVER MENU -->
+  <div id="admin-row-actions-menu" class="hidden" role="menu" aria-label="Row actions"></div>
 
   <!-- ADD / EDIT PRODUCT MODAL -->
   <div id="product-modal-dialog" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 hidden">
@@ -1679,8 +1777,13 @@
           if (data && data.user && data.user.role === 'admin') {
             currentAdminUser = data.user;
             showLoginError('');
+            const userLabel = data.user.username || data.user.email || data.user.name || 'Admin';
             const emailBadge = document.getElementById('admin-user-email-badge');
-            if (emailBadge) emailBadge.innerText = data.user.username || data.user.email || data.user.name || 'Admin';
+            if (emailBadge) emailBadge.innerText = userLabel;
+            const deskUser = document.getElementById('admin-desktop-user-text');
+            if (deskUser) deskUser.innerText = userLabel;
+            const sideUser = document.getElementById('admin-sidebar-user-label');
+            if (sideUser) sideUser.innerText = data.user.name || userLabel;
             document.getElementById('login-overlay').classList.add('hidden');
             initializeDashboard();
             return;
@@ -1722,8 +1825,13 @@
             localStorage.setItem('chocolux_admin_token', data.token);
           }
           currentAdminUser = data.user;
+          const userLabel = data.user.username || data.user.email || data.user.name || 'Admin';
           const emailBadge = document.getElementById('admin-user-email-badge');
-          if (emailBadge) emailBadge.innerText = data.user.username || data.user.email || data.user.name || 'Admin';
+          if (emailBadge) emailBadge.innerText = userLabel;
+          const deskUser = document.getElementById('admin-desktop-user-text');
+          if (deskUser) deskUser.innerText = userLabel;
+          const sideUser = document.getElementById('admin-sidebar-user-label');
+          if (sideUser) sideUser.innerText = data.user.name || userLabel;
           document.getElementById('login-overlay').classList.add('hidden');
           showAdminToast('Signed in to Admin Studio!', 'success');
           initializeDashboard();
@@ -1771,6 +1879,8 @@
           currentStoreBrand = brandName;
 
           document.getElementById('header-brand-title').innerText = brandName;
+          const sidebarBrand = document.getElementById('sidebar-brand-title');
+          if (sidebarBrand) sidebarBrand.innerText = brandName;
           const drawerBrand = document.getElementById('drawer-brand-title');
           if (drawerBrand) drawerBrand.innerText = brandName;
           document.getElementById('admin-doc-title').innerText = `${brandName} — Admin Studio`;
@@ -1878,6 +1988,7 @@
 
       const pairs = [
         ['admin-header-logo-img', 'admin-header-logo-emoji'],
+        ['admin-sidebar-logo-img', 'admin-sidebar-logo-emoji'],
         ['admin-drawer-logo-img', 'admin-drawer-logo-emoji'],
         ['admin-login-logo-img', 'admin-login-logo-emoji']
       ];
@@ -1978,6 +2089,8 @@
           currentStoreBrand = payload.brandName;
           statusMsg.innerText = '✅ All storefront settings saved & live!';
           document.getElementById('header-brand-title').innerText = payload.brandName;
+          const sidebarBrand = document.getElementById('sidebar-brand-title');
+          if (sidebarBrand) sidebarBrand.innerText = payload.brandName;
           const drawerBrand = document.getElementById('drawer-brand-title');
           if (drawerBrand) drawerBrand.innerText = payload.brandName;
           document.getElementById('admin-doc-title').innerText = `${payload.brandName} — Admin Studio`;
@@ -2182,8 +2295,8 @@
 
           return `
             <tr class="hover:bg-[#fdf7f9] transition-colors ${!isPub ? 'bg-indigo-50/40' : ''}">
-              <td class="p-4 flex items-center gap-3">
-                <img src="${img}" onerror="this.src='https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80'" class="w-12 h-12 rounded-xl object-cover bg-[#f4eaee] border border-[#f0dce3] shrink-0">
+              <td class="px-3 py-3 flex items-center gap-3">
+                <img src="${img}" onerror="this.src='https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80'" class="w-11 h-11 rounded-xl object-cover bg-[#f4eaee] border border-[#f0dce3] shrink-0">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-[#330d1a] text-xs">${p.title}</span>
@@ -2192,20 +2305,17 @@
                   <span class="text-[10px] text-[#7a0e32] font-semibold">${p.cocoa_percentage || ''}</span>
                 </div>
               </td>
-              <td class="p-4 text-[#5c3d47]">${p.category}</td>
-              <td class="p-4">
+              <td class="px-3 py-3 text-[#5c3d47]">${p.category}</td>
+              <td class="px-3 py-3">
                 <span class="font-bold text-[#330d1a] block">₹${p.price}</span>
                 ${Number(p.wholesale_price) > 0 ? `<span class="text-[10px] text-emerald-700 font-semibold">Cost: ₹${p.wholesale_price}</span>` : '<span class="text-[10px] text-amber-700">No wholesale cost</span>'}
               </td>
-              <td class="p-4 space-y-1">${variantPills}</td>
-              <td class="p-4 text-right space-x-1 whitespace-nowrap">
-                ${reorderControls}
-                <button onclick="toggleProductPublished('${p.id}', ${!isPub})" class="px-2 py-1 rounded-lg ${isPub ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200'} border font-bold cursor-pointer">
-                  ${isPub ? 'Hide' : 'Publish 🌐'}
-                </button>
-                <a href="/product/${p.id}" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">👁️</a>
-                <button onclick="editProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-[#fdf0f3] hover:bg-[#fae2ea] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">Edit ✏️</button>
-                <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold cursor-pointer">🗑️</button>
+              <td class="px-3 py-3 space-y-1">${variantPills}</td>
+              <td class="px-3 py-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center justify-center gap-1">
+                  ${reorderControls}
+                  ${renderThreeDotsBtn('product', p.id)}
+                </div>
               </td>
             </tr>
           `;
@@ -2279,14 +2389,11 @@
           const subcats = Array.isArray(cat.subcategories) ? cat.subcategories.join(', ') : (cat.subcategories || '');
           return `
             <tr class="hover:bg-[#fdf7f9]">
-              <td class="p-4 text-xl">${cat.icon || '🍫'}</td>
-              <td class="p-4 font-bold text-[#330d1a]">${cat.name}</td>
-              <td class="p-4 text-[#6d4b57]">${subcats || '<span class="text-[#8d6673] italic">None</span>'}</td>
-              <td class="p-4 text-right space-x-1">
-                <button onclick="openCategoryEditModal('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold cursor-pointer">Edit ✏️</button>
-                <button onclick="deleteCategory('${cat.id}', '${cat.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors cursor-pointer">
-                  Delete 🗑️
-                </button>
+              <td class="px-3 py-3 text-xl">${cat.icon || '🍫'}</td>
+              <td class="px-3 py-3 font-bold text-[#330d1a]">${cat.name}</td>
+              <td class="px-3 py-3 text-[#6d4b57]">${subcats || '<span class="text-[#8d6673] italic">None</span>'}</td>
+              <td class="px-3 py-3 text-center whitespace-nowrap">
+                ${renderThreeDotsBtn('category', cat.id)}
               </td>
             </tr>
           `;
@@ -2751,11 +2858,11 @@
           const pills = Object.entries(vars).map(([k, q]) => `<span class="inline-block px-2 py-0.5 rounded-lg border text-[10px] font-mono ${Number(q) < 5 ? 'bg-rose-50 border-rose-200 text-rose-800 font-bold' : 'bg-[#fdf7f9] border-[#ecd7df]'}">${k}: ${q}</span>`).join(' ');
           return `
             <tr class="hover:bg-[#fdf7f9]">
-              <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
-              <td class="p-4 text-[#6d4b57]">${p.category}</td>
-              <td class="p-4 space-x-1">${pills}</td>
-              <td class="p-4 font-extrabold ${total < 5 ? 'text-rose-700' : 'text-emerald-700'}">${total} pcs</td>
-              <td class="p-4 text-right"><button onclick="openVariantStockModal('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Edit Stock 📋</button></td>
+              <td class="px-3 py-3 font-bold text-[#330d1a]">${p.title}</td>
+              <td class="px-3 py-3 text-[#6d4b57]">${p.category}</td>
+              <td class="px-3 py-3 space-x-1">${pills}</td>
+              <td class="px-3 py-3 font-extrabold ${total < 5 ? 'text-rose-700' : 'text-emerald-700'}">${total} pcs</td>
+              <td class="px-3 py-3 text-right"><button onclick="openVariantStockModal('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Edit Stock 📋</button></td>
             </tr>`;
         }).join('');
       }
@@ -2849,17 +2956,16 @@
       if (tbody) {
         tbody.innerHTML = filtered.map(p => `
           <tr class="hover:bg-[#fdf7f9]">
-            <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
-            <td class="p-4">
+            <td class="px-3 py-3 font-bold text-[#330d1a]">${p.title}</td>
+            <td class="px-3 py-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.isPub ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-indigo-100 text-indigo-800 border border-indigo-200'}">${p.isPub ? 'Live Storefront' : 'Hidden Incoming'}</span>
               ${p.supplier ? `<span class="block text-[10px] text-[#6d4b57] mt-0.5">${p.supplier}</span>` : ''}
             </td>
-            <td class="p-4 font-semibold">${p.orig}</td>
-            <td class="p-4 text-emerald-700 font-bold">${p.sold}</td>
-            <td class="p-4 text-[#7a0e32] font-extrabold">${p.rem}</td>
-            <td class="p-4 text-right space-x-1">
-              <button onclick="toggleProductPublished('${p.id}', ${!p.isPub})" class="px-2.5 py-1 rounded-lg ${p.isPub ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-600 text-white border-indigo-600'} border font-bold text-[11px] cursor-pointer">${p.isPub ? 'Hide' : 'Publish Live 🌐'}</button>
-              <button onclick="openVariantStockModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">Stock</button>
+            <td class="px-3 py-3 font-semibold">${p.orig}</td>
+            <td class="px-3 py-3 text-emerald-700 font-bold">${p.sold}</td>
+            <td class="px-3 py-3 text-[#7a0e32] font-extrabold">${p.rem}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              ${renderThreeDotsBtn('ledger', p.id)}
             </td>
           </tr>`).join('');
       }
@@ -2907,12 +3013,12 @@
           const margin = cp > 0 && sp > 0 ? Math.round(((sp - cp) / sp) * 100) : 0;
           return `
             <tr class="hover:bg-[#fdf7f9]">
-              <td class="p-4 font-bold text-[#330d1a]">${p.title}</td>
-              <td class="p-4 font-bold">₹${sp}</td>
-              <td class="p-4"><input type="number" min="0" id="wh-cost-${p.id}" value="${cp || ''}" placeholder="Enter cost" class="w-24 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg font-bold"></td>
-              <td class="p-4"><input type="text" id="wh-sup-${p.id}" value="${p.supplier || ''}" placeholder="Supplier" class="w-28 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg"></td>
-              <td class="p-4">${cp > 0 ? `<span class="text-emerald-700 font-bold">+₹${unitProfit}/unit (${margin}%)</span><span class="block text-[10px] text-[#6d4b57]">Sold: ${sold} (₹${sold * unitProfit})</span>` : '<span class="text-amber-700 font-semibold">Set wholesale cost</span>'}</td>
-              <td class="p-4 text-right"><button onclick="saveInlineWholesale('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Save 💾</button></td>
+              <td class="px-3 py-3 font-bold text-[#330d1a]">${p.title}</td>
+              <td class="px-3 py-3 font-bold">₹${sp}</td>
+              <td class="px-3 py-3"><input type="number" min="0" id="wh-cost-${p.id}" value="${cp || ''}" placeholder="Enter cost" class="w-24 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg font-bold"></td>
+              <td class="px-3 py-3"><input type="text" id="wh-sup-${p.id}" value="${p.supplier || ''}" placeholder="Supplier" class="w-28 px-2.5 py-1.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-lg"></td>
+              <td class="px-3 py-3">${cp > 0 ? `<span class="text-emerald-700 font-bold">+₹${unitProfit}/unit (${margin}%)</span><span class="block text-[10px] text-[#6d4b57]">Sold: ${sold} (₹${sold * unitProfit})</span>` : '<span class="text-amber-700 font-semibold">Set wholesale cost</span>'}</td>
+              <td class="px-3 py-3 text-right"><button onclick="saveInlineWholesale('${p.id}')" class="px-3 py-1 rounded-lg luxury-btn-primary text-[11px] font-bold cursor-pointer">Save 💾</button></td>
             </tr>`;
         }).join('');
       }
@@ -3035,6 +3141,139 @@
       renderAdminOrdersTable(filtered);
     }
 
+    function resetOrderFilters() {
+      const searchInp = document.getElementById('order-search-input');
+      const payFilter = document.getElementById('order-payment-filter');
+      if (searchInp) searchInp.value = '';
+      if (payFilter) payFilter.value = 'All';
+      setOrderStatusFilter('All');
+    }
+
+    function renderThreeDotsBtn(type, id) {
+      const safeId = String(id ?? '').replace(/'/g, "\\'");
+      return `
+        <button type="button" onclick="toggleRowActionsMenu(event, '${type}', '${safeId}')"
+          class="w-8 h-8 rounded-full bg-white hover:bg-[#fdf0f3] border border-[#ecd7df] hover:border-[#7a0e32] text-[#4a0920] inline-flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+          title="Actions" aria-label="Row actions">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
+          </svg>
+        </button>`;
+    }
+
+    let activeRowActionKey = null;
+    function closeRowActionsMenu() {
+      const menu = document.getElementById('admin-row-actions-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.innerHTML = '';
+      }
+      activeRowActionKey = null;
+    }
+
+    function toggleRowActionsMenu(event, type, id) {
+      event.stopPropagation();
+      const menu = document.getElementById('admin-row-actions-menu');
+      if (!menu) return;
+
+      const key = `${type}:${id}`;
+      if (activeRowActionKey === key && !menu.classList.contains('hidden')) {
+        closeRowActionsMenu();
+        return;
+      }
+
+      const items = [];
+      if (type === 'order') {
+        const o = adminOrders.find(x => String(x.id) === String(id));
+        if (!o) return;
+        items.push({ label: 'Manage Payment', icon: '💳', action: () => openPaymentEditModal(o.id) });
+        items.push({ label: 'UPI Payment QR', icon: '📲', action: () => openUpiQrModal(o.id) });
+        items.push({ label: 'Print / Send Receipt', icon: '🧾', action: () => openReceiptModal(o.id) });
+        items.push({ label: 'Edit Order', icon: '✏️', action: () => openOrderEditModal(o.id) });
+        items.push({ label: 'View Details', icon: '🔍', action: () => viewOrderDetails(o.id) });
+        items.push({ divider: true });
+        items.push({ label: 'Delete & Restock', icon: '🗑️', danger: true, action: () => deleteAdminOrder(o.id, o.order_number) });
+      } else if (type === 'product') {
+        const p = adminProducts.find(x => String(x.id) === String(id));
+        if (!p) return;
+        const isPub = p.is_published !== false;
+        items.push({ label: isPub ? 'Hide from Storefront' : 'Publish Live', icon: isPub ? '📥' : '🌐', action: () => toggleProductPublished(p.id, !isPub) });
+        items.push({ label: 'View on Storefront', icon: '👁️', action: () => window.open(`/product/${p.id}`, '_blank') });
+        items.push({ label: 'Edit Product', icon: '✏️', action: () => editProduct(p.id) });
+        items.push({ divider: true });
+        items.push({ label: 'Delete Product', icon: '🗑️', danger: true, action: () => deleteProduct(p.id) });
+      } else if (type === 'category') {
+        const cat = adminCategories.find(x => String(x.id) === String(id));
+        if (!cat) return;
+        items.push({ label: 'Edit Category', icon: '✏️', action: () => openCategoryEditModal(cat.id) });
+        items.push({ divider: true });
+        items.push({ label: 'Delete Category', icon: '🗑️', danger: true, action: () => deleteCategory(cat.id, cat.name) });
+      } else if (type === 'ledger') {
+        const p = adminProducts.find(x => String(x.id) === String(id));
+        if (!p) return;
+        const isPub = p.is_published !== false;
+        items.push({ label: isPub ? 'Move to Hidden' : 'Publish Live', icon: isPub ? '📥' : '🌐', action: () => toggleProductPublished(p.id, !isPub) });
+        items.push({ label: 'Edit Pack Stock', icon: '📋', action: () => openVariantStockModal(p.id) });
+      } else if (type === 'user') {
+        const u = adminUsersList.find(x => String(x.id) === String(id));
+        if (!u) return;
+        items.push({ label: u.active ? 'Disable Account' : 'Enable Account', icon: u.active ? '⏸️' : '✅', action: () => toggleAdminUserActive(u.id, !u.active) });
+        items.push({ divider: true });
+        items.push({ label: 'Delete User', icon: '🗑️', danger: true, action: () => deleteAdminUser(u.id, u.username || u.email || u.name || '') });
+      }
+
+      if (!items.length) return;
+      menu.innerHTML = '';
+      items.forEach(item => {
+        if (item.divider) {
+          const hr = document.createElement('div');
+          hr.className = 'my-1 border-t border-[#f4dce3]';
+          menu.appendChild(hr);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `row-action-item${item.danger ? ' danger' : ''}`;
+        btn.innerHTML = `<span class="text-sm shrink-0">${item.icon}</span><span class="truncate">${item.label}</span>`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          closeRowActionsMenu();
+          item.action();
+        };
+        menu.appendChild(btn);
+      });
+
+      menu.style.visibility = 'hidden';
+      menu.classList.remove('hidden');
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const pad = 8;
+      let left = rect.right - menuRect.width;
+      if (left < pad) left = pad;
+      if (left + menuRect.width > window.innerWidth - pad) {
+        left = window.innerWidth - menuRect.width - pad;
+      }
+      let top = rect.bottom + 6;
+      if (top + menuRect.height > window.innerHeight - pad) {
+        top = Math.max(pad, rect.top - menuRect.height - 6);
+      }
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.style.visibility = 'visible';
+      activeRowActionKey = key;
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('admin-row-actions-menu');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
+        closeRowActionsMenu();
+      }
+    });
+    window.addEventListener('scroll', closeRowActionsMenu, true);
+    window.addEventListener('resize', closeRowActionsMenu);
+
     function renderAdminOrdersTable(orders) {
       const tbody = document.getElementById('admin-orders-table-body');
       const mobileList = document.getElementById('admin-orders-mobile-list');
@@ -3074,36 +3313,29 @@
 
           return `
             <tr class="hover:bg-[#fdf7f9]">
-              <td class="p-4">
-                <span class="font-mono font-bold text-[#330d1a] block">#${o.order_number}</span>
+              <td class="px-3 py-3">
+                <span class="font-mono font-bold text-[#7a0e32] block">#${o.order_number}</span>
                 <span class="text-[10px] text-[#8d6673]">${new Date(o.created_at || Date.now()).toLocaleDateString('en-IN')}</span>
               </td>
-              <td class="p-4">
+              <td class="px-3 py-3">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-[#330d1a]">${custName}</span>
                   ${o.is_guest || !o.user_uid ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-bold">GUEST</span>' : ''}
                 </div>
                 <span class="text-[#6d4b57] font-mono text-[11px]">${custPhone}</span>
               </td>
-              <td class="p-4 max-w-xs">
+              <td class="px-3 py-3 max-w-xs">
                 <p class="truncate text-[#5c3d47]">${itemsSummary}</p>
                 ${courierText ? `<span class="text-[10px] text-indigo-700 font-semibold block">🚛 ${courierText}</span>` : ''}
               </td>
-              <td class="p-4">${formatPayCell(o)}</td>
-              <td class="p-4">
+              <td class="px-3 py-3">${formatPayCell(o)}</td>
+              <td class="px-3 py-3">
                 <select onchange="updateOrderStatus('${o.id}', this.value)" class="bg-[#fdf7f9] border border-[#ecd7df] rounded-lg px-2 py-1.5 text-xs font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
                   ${buildOptions(o.order_status)}
                 </select>
               </td>
-              <td class="p-4 text-right whitespace-nowrap">
-                <div class="inline-flex flex-wrap justify-end gap-1">
-                  <button onclick="openPaymentEditModal('${o.id}')" title="Manage Payment" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] cursor-pointer">💳 Pay</button>
-                  <button onclick="openUpiQrModal('${o.id}')" title="UPI Payment Request QR" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-[11px] cursor-pointer">📲 QR</button>
-                  <button onclick="openReceiptModal('${o.id}')" title="Print / Send Receipt" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] cursor-pointer">🧾</button>
-                  <button onclick="openOrderEditModal('${o.id}')" title="Edit Order" class="px-2 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">✏️</button>
-                  <button onclick="viewOrderDetails('${o.id}')" title="Details" class="px-2 py-1 rounded-lg bg-white text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">🔍</button>
-                  <button onclick="deleteAdminOrder('${o.id}', '${o.order_number}')" title="Delete Order" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">🗑️</button>
-                </div>
+              <td class="px-3 py-3 text-center whitespace-nowrap">
+                ${renderThreeDotsBtn('order', o.id)}
               </td>
             </tr>
           `;
@@ -3450,10 +3682,14 @@
         if (res.ok) {
           const status = await res.json();
           renderWhatsAppStatus(status);
+        } else if (res.status === 401) {
+          renderWhatsAppStatus({ connected: false, authRequired: true });
         }
-      } catch (_) {}
+      } catch (_) {
+        renderWhatsAppStatus({ connected: false, backendWaking: true });
+      }
       if (currentAdminUser) {
-        waPollTimer = setTimeout(pollWhatsAppStatus, 6000);
+        waPollTimer = setTimeout(pollWhatsAppStatus, 5000);
       }
     }
 
@@ -3461,7 +3697,15 @@
       const pill = document.getElementById('wa-status-pill');
       const qrBox = document.getElementById('wa-qr-box');
 
-      if (status.connected) {
+      if (status.authRequired) {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-4';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Session Sync Needed</span>`;
+        qrBox.innerHTML = `
+          <div class="p-4 space-y-2.5 text-center">
+            <p class="text-xs font-bold text-[#330d1a]">Sign out &amp; sign in again to connect your live WhatsApp session.</p>
+            <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-xl luxury-btn-primary text-xs font-bold cursor-pointer">Sign Out &amp; Refresh Session 🔄</button>
+          </div>`;
+      } else if (status.connected) {
         pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-4';
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>🟢 Connected: ${status.phone || 'Ready'}</span>`;
         qrBox.innerHTML = `
@@ -3475,6 +3719,10 @@
         pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-4';
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span>Scan QR Code to Link</span>`;
         qrBox.innerHTML = `<img src="${status.qr}" class="w-full h-full object-contain">`;
+      } else if (status.backendWaking) {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 mb-4';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span><span>Waking WhatsApp Server...</span>`;
+        qrBox.innerHTML = '<p class="text-xs text-[#8d6673]">Connecting to WhatsApp backend... Retrying automatically in 5s.</p>';
       } else {
         pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 mb-4';
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Disconnected</span>`;
@@ -3580,13 +3828,12 @@
       if (tbody) {
         tbody.innerHTML = adminUsersList.map(u => `
           <tr class="hover:bg-[#fdf7f9]">
-            <td class="p-4 font-bold text-[#330d1a]">${u.name} ${u.username ? `<span class="block text-[10px] font-mono text-[#7a0e32]">@${u.username}</span>` : ''}</td>
-            <td class="p-4"><span class="block font-semibold">${u.email || u.username || '-'}</span><span class="text-[11px] font-mono text-[#6d4b57]">${u.phone || ''}</span></td>
-            <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-[#7a0e32] text-white' : 'bg-slate-100 text-slate-700'}">${u.role}</span></td>
-            <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${u.active ? 'Active' : 'Disabled'}</span></td>
-            <td class="p-4 text-right space-x-1">
-              <button onclick="toggleAdminUserActive('${u.id}', ${!u.active})" class="px-2.5 py-1 rounded-lg bg-[#fdf0f3] text-[#4a0920] border border-[#ecd7df] font-bold text-[11px] cursor-pointer">${u.active ? 'Disable' : 'Enable'}</button>
-              <button onclick="deleteAdminUser('${u.id}', '${(u.username || u.email || u.name || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer">Delete 🗑️</button>
+            <td class="px-3 py-3 font-bold text-[#330d1a]">${u.name} ${u.username ? `<span class="block text-[10px] font-mono text-[#7a0e32]">@${u.username}</span>` : ''}</td>
+            <td class="px-3 py-3"><span class="block font-semibold">${u.email || u.username || '-'}</span><span class="text-[11px] font-mono text-[#6d4b57]">${u.phone || ''}</span></td>
+            <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-[#7a0e32] text-white' : 'bg-slate-100 text-slate-700'}">${u.role}</span></td>
+            <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${u.active ? 'Active' : 'Disabled'}</span></td>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              ${renderThreeDotsBtn('user', u.id)}
             </td>
           </tr>`).join('');
       }
@@ -3766,6 +4013,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeRowActionsMenu();
         closeAdminDrawer();
         closeProductEditModal();
         closeOrderDetailsModal();
@@ -3774,6 +4022,7 @@
 
     // 8. Bind Tabs & Forms
     function setActiveTab(targetId) {
+      closeRowActionsMenu();
       document.querySelectorAll('#admin-desktop-sidebar .nav-tab').forEach(t => {
         if (t.getAttribute('data-tab') === targetId) {
           t.classList.add('active', 'desktop-nav-active');
