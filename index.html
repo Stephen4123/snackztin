@@ -549,18 +549,30 @@
     </div>
   </div>
 
-  <!-- WHATSAPP CHECKOUT MODAL -->
+  <!-- WHATSAPP CHECKOUT MODAL (Aimy's Fashion Direct Ordering + Guest Mode) -->
   <div id="checkout-modal" class="fixed inset-0 z-50 bg-[#1b0310]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto hidden">
-    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-5 sm:p-7 border border-[#f4dce3] shadow-2xl relative my-auto">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto custom-scrollbar p-5 sm:p-7 border border-[#f4dce3] shadow-2xl relative my-auto">
       <button id="close-checkout-modal-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
       <div class="flex items-center gap-2.5 mb-1.5 pr-8">
         <div id="checkout-brand-logo-container" class="w-8 h-8 rounded-full bg-white border border-[#ecd7df] flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
           <img id="checkout-brand-logo-img" src="/uploads/choco-1795357882540-491298133.png" alt="Logo" class="w-full h-full object-contain p-0.5">
           <span id="checkout-brand-logo-emoji" class="text-base hidden">📦</span>
         </div>
-        <h3 class="font-serif text-lg sm:text-xl font-bold text-[#330d1a]">Delivery Address</h3>
+        <div>
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 uppercase tracking-wider">● Direct WhatsApp Ordering Facility</span>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-[#330d1a] leading-tight">Delivery Information</h3>
+        </div>
       </div>
-      <p class="text-xs text-[#6d4b57] mb-4">We will record your order and launch WhatsApp with your ready-to-send invoice.</p>
+      <p class="text-xs text-[#6d4b57] mb-3">Your order will be saved in our store system and sent to WhatsApp for instant confirmation.</p>
+
+      <!-- Account vs Guest Checkout Status Banner -->
+      <div id="checkout-auth-banner" class="mb-3.5"></div>
+
+      <!-- Compact Order Items Summary -->
+      <div id="checkout-order-summary" class="mb-4 p-3 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] text-xs space-y-1.5"></div>
+
+      <!-- Error Alert Box -->
+      <div id="checkout-error-box" class="hidden mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
 
       <form id="checkout-form" class="space-y-3 text-xs">
         <div>
@@ -590,13 +602,20 @@
               class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Option</label>
-          <select id="checkout-payment-method" class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
-            <option value="WhatsApp Order">WhatsApp Confirmation / Pay Later</option>
-            <option value="UPI">Pay Immediately via UPI / QR Code 📲</option>
-            <option value="COD">Cash on Delivery</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#4a0920] uppercase mb-1">Payment Option</label>
+            <select id="checkout-payment-method" class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl font-semibold text-[#330d1a] focus:outline-none focus:border-[#7a0e32]">
+              <option value="WhatsApp Order">WhatsApp Confirmation / Pay Later</option>
+              <option value="UPI">Pay Immediately via UPI / QR Code 📲</option>
+              <option value="COD">Cash on Delivery</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#4a0920] uppercase mb-1">Gift Note (Optional)</label>
+            <input type="text" id="checkout-gift-message" placeholder="Gift card message..."
+              class="w-full px-3.5 py-2.5 bg-[#fdf7f9] border border-[#ecd7df] rounded-xl focus:outline-none focus:border-[#7a0e32] focus:bg-white">
+          </div>
         </div>
         <div class="pt-2">
           <button type="submit" id="submit-order-btn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -604,6 +623,33 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ORDER CONFIRMED / DIGITAL RECEIPT MODAL -->
+  <div id="order-confirmed-modal" class="fixed inset-0 z-50 bg-[#1b0310]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full p-5 sm:p-7 border border-[#f4dce3] shadow-2xl relative my-auto text-center space-y-4 text-xs">
+      <button onclick="document.getElementById('order-confirmed-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-[#4a0920] font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">✅</div>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[10px] uppercase tracking-wider">Order Saved in Store</span>
+        <h3 class="font-serif text-xl font-bold text-[#330d1a] mt-1.5">Order Confirmed!</h3>
+        <p id="confirmed-order-number" class="font-mono font-extrabold text-base text-[#7a0e32] mt-0.5">#CHOC-000000</p>
+      </div>
+      <div id="confirmed-order-summary" class="p-3.5 rounded-2xl bg-[#fdf7f9] border border-[#f0dce3] text-left space-y-1.5"></div>
+      <div class="space-y-2 pt-1">
+        <a id="confirmed-open-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md">
+          <span>💬 Send Order on WhatsApp</span>
+        </a>
+        <a id="confirmed-pay-upi-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden w-full py-3 px-4 rounded-xl bg-[#7a0e32] hover:bg-[#5b0823] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md">
+          <span>📲 Pay Now via UPI / QR Code</span>
+        </a>
+        <button type="button" onclick="document.getElementById('order-confirmed-modal').classList.add('hidden')" class="w-full py-2 text-[#6d4b57] hover:text-[#330d1a] font-bold cursor-pointer">
+          Continue Shopping
+        </button>
+      </div>
     </div>
   </div>
 
@@ -792,6 +838,20 @@
             ← Back to Sign In
           </button>
         </form>
+
+        <!-- Guest Checkout Option in Auth Modal (Aimy's Fashion Parity) -->
+        <div id="auth-guest-option-container" class="hidden mt-5 pt-4 border-t border-rose-100 text-center">
+          <div class="relative flex py-1 items-center justify-center mb-2.5">
+            <div class="flex-grow border-t border-rose-100"></div>
+            <span class="flex-shrink mx-3 text-[10px] uppercase font-bold text-[#8d6673]">or</span>
+            <div class="flex-grow border-t border-rose-100"></div>
+          </div>
+          <button type="button" id="auth-continue-guest-btn" onclick="handleContinueAsGuest()" class="w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 border border-emerald-200 shadow-xs cursor-pointer">
+            <span>🛍️ Continue &amp; Purchase as Guest</span>
+            <span>→</span>
+          </button>
+          <p class="text-[10px] text-[#8d6673] mt-1.5">No login or password needed. Fast WhatsApp ordering.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -924,8 +984,9 @@
     // CUSTOMER AUTHENTICATION & ORDERS STATE
     // ==============================================================
     let pendingOrderAction = null;
+    let checkoutSession = { mode: 'cart', items: [], guestMode: false };
 
-    function prefillCustomerDetails(user) {
+    function prefillCustomerDetails(user, forceOverwrite = false) {
       if (!user) return;
       const nameInput = document.getElementById('cust-name');
       const phoneInput = document.getElementById('cust-phone');
@@ -933,11 +994,11 @@
       const cityInput = document.getElementById('cust-city');
       const pinInput = document.getElementById('cust-pincode');
 
-      if (nameInput && user.name && !nameInput.value) nameInput.value = user.name;
-      if (phoneInput && user.phone && !phoneInput.value) phoneInput.value = user.phone;
-      if (addressInput && user.address && !addressInput.value) addressInput.value = user.address;
-      if (cityInput && user.city && !cityInput.value) cityInput.value = user.city;
-      if (pinInput && user.pincode && !pinInput.value) pinInput.value = user.pincode;
+      if (nameInput && user.name && (forceOverwrite || !nameInput.value)) nameInput.value = user.name;
+      if (phoneInput && user.phone && (forceOverwrite || !phoneInput.value)) phoneInput.value = user.phone;
+      if (addressInput && user.address && (forceOverwrite || !addressInput.value)) addressInput.value = user.address;
+      if (cityInput && user.city && (forceOverwrite || !cityInput.value)) cityInput.value = user.city;
+      if (pinInput && user.pincode && (forceOverwrite || !pinInput.value)) pinInput.value = user.pincode;
     }
 
     function renderUserAccountButton(user) {
@@ -1019,10 +1080,11 @@
       }
     }
 
-    function openAuthModal(noticeText = '') {
+    function openAuthModal(noticeText = '', allowGuest = false) {
       const modal = document.getElementById('auth-modal');
       const noticeBanner = document.getElementById('auth-notice-banner');
       const noticeSpan = document.getElementById('auth-notice-text');
+      const guestContainer = document.getElementById('auth-guest-option-container');
 
       if (noticeText && noticeBanner && noticeSpan) {
         noticeSpan.innerText = noticeText;
@@ -1031,16 +1093,35 @@
         noticeBanner.classList.add('hidden');
       }
 
+      if (guestContainer) {
+        const showGuest = Boolean(allowGuest || pendingOrderAction || cart.length > 0);
+        guestContainer.classList.toggle('hidden', !showGuest);
+      }
+
       showLoginForm();
       modal?.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
 
-    function closeAuthModal() {
+    function closeAuthModal(clearPending = true) {
       const modal = document.getElementById('auth-modal');
       modal?.classList.add('hidden');
       document.body.style.overflow = '';
+      if (clearPending) pendingOrderAction = null;
+    }
+
+    function handleContinueAsGuest() {
+      const action = pendingOrderAction;
+      closeAuthModal(false);
       pendingOrderAction = null;
+
+      if (action && Array.isArray(action.items) && action.items.length > 0) {
+        openCheckoutModalForItems(action.items, action.mode || 'single', true);
+      } else if (cart.length > 0) {
+        openCheckoutModalForItems(cart, 'cart', true);
+      } else {
+        showQuickToast('Select a treat to order as Guest!', '🛍️');
+      }
     }
 
     function switchAuthTab(tab) {
@@ -1157,12 +1238,14 @@
     function resumePendingOrderAction(user) {
       const action = pendingOrderAction;
       pendingOrderAction = null;
-      prefillCustomerDetails(user);
+      prefillCustomerDetails(user, true);
 
       if (!action) return;
 
       if (action === 'checkout' || action.type === 'checkout') {
-        document.getElementById('checkout-modal')?.classList.remove('hidden');
+        openCheckoutModalForItems(cart, 'cart', false);
+      } else if (action.type === 'checkout-items' && Array.isArray(action.items)) {
+        openCheckoutModalForItems(action.items, action.mode || 'single', false);
       } else if (action === 'order-detail' || action.type === 'detail-wa') {
         orderDetailOnWhatsApp();
       } else if (action.type === 'single-wa') {
@@ -2024,60 +2107,140 @@
       openCartDrawer();
     }
 
-    function orderSingleViaWhatsApp(productId, variantName) {
-      if (!window.authService || !window.authService.isAuthenticated()) {
-        pendingOrderAction = { type: 'single-wa', productId, variantName };
-        openAuthModal('Please sign in or create an account to order on WhatsApp.');
-        return;
+    function computeDeliveryForSubtotal(subtotal) {
+      const minFree = Number(storeSettings.minFreeShipping ?? 799);
+      const baseDelivery = Number(storeSettings.deliveryCharge ?? 60);
+      const freeForAll = Boolean(storeSettings.freeDeliveryForAll || storeSettings.free_delivery_for_all);
+      if (subtotal === 0 || freeForAll || subtotal >= minFree || baseDelivery === 0) return 0;
+      return baseDelivery;
+    }
+
+    function openCheckoutModalForItems(itemsList, mode = 'cart', guestMode = false) {
+      const items = (Array.isArray(itemsList) ? itemsList : []).map(it => ({ ...it }));
+      if (!items.length) return alert('Your cart is empty!');
+
+      checkoutSession = { mode, items, guestMode: Boolean(guestMode) };
+
+      const user = window.authService ? window.authService.getUser() : null;
+      const isSignedIn = Boolean(user && user.id && !checkoutSession.guestMode);
+
+      if (isSignedIn) {
+        prefillCustomerDetails(user, true);
+      } else if (checkoutSession.guestMode) {
+        ['cust-name', 'cust-phone', 'cust-address', 'cust-city', 'cust-pincode'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
       }
 
+      const giftFromCart = document.getElementById('cart-gift-message')?.value.trim() || '';
+      const giftField = document.getElementById('checkout-gift-message');
+      if (giftField) giftField.value = mode === 'cart' ? giftFromCart : '';
+
+      document.getElementById('checkout-error-box')?.classList.add('hidden');
+
+      const banner = document.getElementById('checkout-auth-banner');
+      if (banner) {
+        if (isSignedIn) {
+          banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span>👤</span>
+                <span class="text-emerald-950 truncate">Signed in as <b>${user.name || user.phone || 'Customer'}</b></span>
+              </div>
+              <button type="button" onclick="toggleCheckoutGuestMode(true)" class="text-[11px] text-[#4a0920] hover:underline font-bold shrink-0 cursor-pointer">
+                Order as Guest
+              </button>
+            </div>`;
+        } else {
+          banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 p-3 bg-amber-50 border border-amber-200 rounded-2xl text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg shrink-0">🛍️</span>
+                <div class="min-w-0">
+                  <span class="font-bold text-amber-950 block">Guest Checkout Mode</span>
+                  <span class="text-[11px] text-amber-800 block">No account required. Order recorded for WhatsApp &amp; tracking.</span>
+                </div>
+              </div>
+              <button type="button" onclick="switchCheckoutToSignIn()" class="px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold text-[11px] rounded-xl shrink-0 cursor-pointer">
+                Sign In
+              </button>
+            </div>`;
+        }
+      }
+
+      const subtotal = items.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 1)), 0);
+      const deliveryCharge = computeDeliveryForSubtotal(subtotal);
+      const totalAmount = subtotal + deliveryCharge;
+      const summaryBox = document.getElementById('checkout-order-summary');
+      if (summaryBox) {
+        summaryBox.innerHTML = `
+          <div class="space-y-1 max-h-28 overflow-y-auto pr-1">
+            ${items.map(it => `
+              <div class="flex justify-between gap-2 text-[#330d1a]">
+                <span class="truncate"><b>${it.title}</b> <span class="text-[#7a0e32]">(${it.variant || 'Standard'})</span> × ${it.quantity}</span>
+                <span class="font-bold shrink-0">₹${(Number(it.price) || 0) * (Number(it.quantity) || 1)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="pt-1.5 border-t border-[#f0dce3] flex justify-between text-[#6d4b57]">
+            <span>Delivery: ${deliveryCharge === 0 ? '<b class="text-emerald-700">FREE</b>' : `₹${deliveryCharge}`}</span>
+            <span class="font-extrabold text-[#330d1a] text-sm">Total: ₹${totalAmount}</span>
+          </div>`;
+      }
+
+      document.getElementById('checkout-modal')?.classList.remove('hidden');
+    }
+
+    function toggleCheckoutGuestMode(toGuest) {
+      openCheckoutModalForItems(checkoutSession.items, checkoutSession.mode, Boolean(toGuest));
+    }
+
+    function switchCheckoutToSignIn() {
+      document.getElementById('checkout-modal')?.classList.add('hidden');
+      pendingOrderAction = { type: 'checkout-items', items: checkoutSession.items, mode: checkoutSession.mode };
+      openAuthModal('Sign in to prefill your saved address & view orders in your account.', true);
+    }
+
+    function beginOrderCheckout(itemsList, mode = 'single') {
+      if (!itemsList || !itemsList.length) return;
+      if (!window.authService || !window.authService.isAuthenticated()) {
+        pendingOrderAction = { type: 'checkout-items', items: itemsList, mode };
+        openAuthModal('Sign in to track & auto-fill details, or Continue as Guest below.', true);
+        return;
+      }
+      openCheckoutModalForItems(itemsList, mode, false);
+    }
+
+    function orderSingleViaWhatsApp(productId, variantName) {
       const product = allProducts.find(p => p.id === productId);
       if (!product) return;
-
-      const brand = storeSettings.brandName || 'SnackzTin';
-      const phone = storeSettings.whatsappNumber || '918078864233';
-
-      const msg = 
-`🍫 *ORDER INQUIRY — ${brand.toUpperCase()}*
-━━━━━━━━━━━━━━━━━━━━━━
-Hello ${brand}! I would like to order:
-
-🍫 *Item:* ${product.title}
-🔖 *Option / Size:* ${variantName}
-💰 *Price:* ₹${product.price}
-🏷️ *Recipe:* ${product.cocoa_percentage || 'Artisan'}
-🌐 *Link:* ${window.location.origin}/product/${product.id}
-
-Please confirm availability and delivery details. Thank you!`;
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+      const singleItem = [{
+        itemKey: `${product.id}_${variantName || 'Standard'}`,
+        id: product.id,
+        title: product.title,
+        category: product.category,
+        price: Number(product.price),
+        image: (Array.isArray(product.images) && product.images[0]) || '',
+        variant: variantName || 'Standard',
+        quantity: 1
+      }];
+      beginOrderCheckout(singleItem, 'single');
     }
 
     function orderDetailOnWhatsApp() {
       if (!currentProductDetail) return;
-      if (!window.authService || !window.authService.isAuthenticated()) {
-        pendingOrderAction = { type: 'detail-wa' };
-        openAuthModal('Please sign in or create an account to order on WhatsApp.');
-        return;
-      }
-
-      const brand = storeSettings.brandName || 'SnackzTin';
-      const phone = storeSettings.whatsappNumber || '918078864233';
-
-      const msg =
-`🍫 *ORDER INQUIRY — ${brand.toUpperCase()}*
-━━━━━━━━━━━━━━━━━━━━━━
-Hello ${brand}! I would like to order:
-
-🍫 *Item:* ${currentProductDetail.title}
-🏷️ *Option / Size:* ${selectedDetailVariant}
-🔢 *Quantity:* ${detailQty}
-💰 *Total:* ₹${currentProductDetail.price * detailQty}
-🌐 *Product Link:* ${window.location.origin}/product/${currentProductDetail.id}
-
-Please confirm availability and sharing delivery details. Thank you!`;
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+      const singleItem = [{
+        itemKey: `${currentProductDetail.id}_${selectedDetailVariant || 'Standard'}`,
+        id: currentProductDetail.id,
+        title: currentProductDetail.title,
+        category: currentProductDetail.category,
+        price: Number(currentProductDetail.price),
+        image: (Array.isArray(currentProductDetail.images) && currentProductDetail.images[0]) || '',
+        variant: selectedDetailVariant || 'Standard',
+        quantity: Number(detailQty) || 1
+      }];
+      beginOrderCheckout(singleItem, 'single');
     }
 
     function updateCartItemQty(itemKey, delta) {
@@ -2171,61 +2334,78 @@ Please confirm availability and sharing delivery details. Thank you!`;
       drawer.classList.add('translate-x-full');
     }
 
-    // 6. Checkout Workflow
+    // 6. Checkout Workflow (Cart & Single Product Direct Order -> Real DB Record)
     async function handleCheckoutSubmit(e) {
       e.preventDefault();
-      if (cart.length === 0) return alert('Your cart is empty!');
+      const orderItems = (checkoutSession.items && checkoutSession.items.length > 0) ? checkoutSession.items : cart;
+      if (orderItems.length === 0) return alert('Your cart is empty!');
+
+      const errBox = document.getElementById('checkout-error-box');
+      if (errBox) errBox.classList.add('hidden');
 
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
       const address = document.getElementById('cust-address').value.trim();
       const city = document.getElementById('cust-city').value.trim();
       const pincode = document.getElementById('cust-pincode').value.trim();
-      const giftMessage = document.getElementById('cart-gift-message').value.trim();
+      const giftMessage = (document.getElementById('checkout-gift-message')?.value || document.getElementById('cart-gift-message')?.value || '').trim();
 
-      const subtotal = cart.reduce((sum, it) => sum + (it.price * it.quantity), 0);
-      const minFree = Number(storeSettings.minFreeShipping ?? 799);
-      const baseDelivery = Number(storeSettings.deliveryCharge ?? 60);
-      const freeForAll = Boolean(storeSettings.freeDeliveryForAll || storeSettings.free_delivery_for_all);
-      const deliveryCharge = (freeForAll || subtotal >= minFree || baseDelivery === 0) ? 0 : baseDelivery;
+      if (!name || phone.replace(/[^0-9]/g, '').length < 7) {
+        if (errBox) {
+          errBox.innerText = 'Please enter your full name and a valid WhatsApp mobile number.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const subtotal = orderItems.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 1)), 0);
+      const deliveryCharge = computeDeliveryForSubtotal(subtotal);
       const totalAmount = subtotal + deliveryCharge;
       const paymentMethod = document.getElementById('checkout-payment-method')?.value || 'WhatsApp Order';
 
       const user = window.authService ? window.authService.getUser() : null;
+      const isGuest = Boolean(checkoutSession.guestMode || !user || !user.id);
       const orderPayload = {
         customer: { name, phone, address, city, pincode },
-        items: cart,
+        items: orderItems,
         subtotal,
         deliveryCharge,
         totalAmount,
         paymentMethod,
         giftMessage,
-        userUid: user ? user.id : null
+        isGuest,
+        userUid: !isGuest && user ? user.id : null
       };
 
       try {
         const btn = document.getElementById('submit-order-btn');
-        btn.innerText = 'Recording Order...';
+        btn.innerText = 'Saving Order & Preparing Invoice...';
         btn.disabled = true;
+
+        const headers = (!isGuest && window.authService)
+          ? window.authService.getAuthHeaders()
+          : { 'Content-Type': 'application/json' };
 
         const res = await fetch(apiUrl('/api/orders'), {
           method: 'POST',
-          headers: {
-            ...(window.authService ? window.authService.getAuthHeaders() : {}),
-            'Content-Type': 'application/json'
-          },
+          headers,
           credentials: 'include',
           body: JSON.stringify(orderPayload)
         });
 
-        const data = await res.json();
-        const orderNumber = data.order ? data.order.order_number : ('CHOC-' + Math.floor(100000 + Math.random() * 900000));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.order) {
+          throw new Error(data.error || `Server returned ${res.status}. Order was not saved.`);
+        }
+
+        const savedOrder = data.order;
+        const orderNumber = savedOrder.order_number;
 
         const brand = storeSettings.brandName || 'SnackzTin';
         const origin = window.location.origin;
-        const itemsList = cart.map(it => {
+        const itemsList = orderItems.map(it => {
           const prodLink = it.id ? `\n    🔗 Link: ${origin}/product/${it.id}` : '';
-          return `  • ${it.title} (${it.variant}) x ${it.quantity} - ₹${it.price * it.quantity}${prodLink}`;
+          return `  • ${it.title} (${it.variant}) x ${it.quantity} - ₹${(Number(it.price) || 0) * (Number(it.quantity) || 1)}${prodLink}`;
         }).join('\n');
         const giftPart = giftMessage ? `\n🎁 *Gift Card Note:*\n"${giftMessage}"\n` : '';
 
@@ -2233,7 +2413,7 @@ Please confirm availability and sharing delivery details. Thank you!`;
 `🍫 *NEW ORDER — ${brand.toUpperCase()}*
 ━━━━━━━━━━━━━━━━━━━━━━
 📦 *Order ID:* #${orderNumber}
-👤 *Customer:* ${name}
+👤 *Customer:* ${name}${isGuest ? ' (Guest)' : ''}
 📞 *Phone:* ${phone}
 📍 *Delivery Address:*
 ${address}, ${city} - ${pincode}
@@ -2245,23 +2425,50 @@ ${itemsList}
 💰 *Subtotal:* ₹${subtotal}
 🚚 *Delivery:* ${deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge}`}
 💵 *Total Payable:* ₹${totalAmount}
+💳 *Payment:* ${paymentMethod}
 ━━━━━━━━━━━━━━━━━━━━━━
 Thank you for shopping with *${brand}*!`;
 
-        cart = [];
-        saveCart();
-        updateCartUI();
+        if (checkoutSession.mode === 'cart') {
+          cart = [];
+          saveCart();
+          updateCartUI();
+          closeCartDrawer();
+        }
 
         document.getElementById('checkout-modal').classList.add('hidden');
-        closeCartDrawer();
+
+        const officialPhone = storeSettings.whatsappNumber || '918078864233';
+        const waUrl = `https://wa.me/${officialPhone}?text=${encodeURIComponent(whatsappMsg)}`;
+
+        // Show Order Confirmed Digital Receipt Modal so user always has Order ID, WhatsApp & UPI links
+        document.getElementById('confirmed-order-number').innerText = `#${orderNumber}`;
+        document.getElementById('confirmed-order-summary').innerHTML = `
+          <div class="flex justify-between"><span>Customer:</span><b>${name}${isGuest ? ' (Guest)' : ''}</b></div>
+          <div class="flex justify-between"><span>Items:</span><b>${orderItems.reduce((s, it) => s + (Number(it.quantity) || 1), 0)} item(s)</b></div>
+          <div class="flex justify-between"><span>Total Payable:</span><b class="text-[#7a0e32]">₹${totalAmount}</b></div>
+        `;
+        document.getElementById('confirmed-open-whatsapp-btn').href = waUrl;
+        const payBtn = document.getElementById('confirmed-pay-upi-btn');
+        if (payBtn) {
+          const hasUpi = Boolean(storeSettings.upiId || storeSettings.upi_id);
+          payBtn.classList.toggle('hidden', !hasUpi);
+          if (hasUpi) payBtn.href = `/pay?orderId=${encodeURIComponent(orderNumber)}&noRedirect=1`;
+        }
+        document.getElementById('order-confirmed-modal').classList.remove('hidden');
 
         if (paymentMethod === 'UPI' && (storeSettings.upiId || storeSettings.upi_id)) {
           window.open(`/pay?orderId=${encodeURIComponent(orderNumber)}&noRedirect=1`, '_blank');
+        } else {
+          window.open(waUrl, '_blank');
         }
-        const officialPhone = storeSettings.whatsappNumber || '918078864233';
-        window.open(`https://wa.me/${officialPhone}?text=${encodeURIComponent(whatsappMsg)}`, '_blank');
       } catch (err) {
-        alert('Could not submit order. Please try again.');
+        if (errBox) {
+          errBox.innerText = '❌ ' + (err.message || 'Could not submit order. Please try again.');
+          errBox.classList.remove('hidden');
+        } else {
+          alert(err.message || 'Could not submit order. Please try again.');
+        }
       } finally {
         const btn = document.getElementById('submit-order-btn');
         btn.innerText = 'Confirm & Open in WhatsApp 🚀';
@@ -2342,14 +2549,7 @@ Thank you for shopping with *${brand}*!`;
 
       document.getElementById('open-checkout-modal-btn').addEventListener('click', () => {
         if (cart.length === 0) return alert('Your cart is empty!');
-        if (!window.authService || !window.authService.isAuthenticated()) {
-          pendingOrderAction = 'checkout';
-          openAuthModal('Please sign in or create an account to proceed to checkout.');
-          return;
-        }
-        const user = window.authService.getUser();
-        prefillCustomerDetails(user);
-        document.getElementById('checkout-modal').classList.remove('hidden');
+        beginOrderCheckout(cart, 'cart');
       });
       document.getElementById('close-checkout-modal-btn').addEventListener('click', () => {
         document.getElementById('checkout-modal').classList.add('hidden');

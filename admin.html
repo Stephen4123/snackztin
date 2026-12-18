@@ -739,10 +739,10 @@
             </div>
           </div>
 
-          <!-- Order Status Quick Filter Pills (with Active / Cancelled parity) -->
+          <!-- Order Status Quick Filter Pills (Default to All so every new/updated order is visible) -->
           <div id="order-status-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-            <button data-status="Active" onclick="setOrderStatusFilter('Active')" class="order-status-pill px-3 py-1.5 rounded-full bg-[#7a0e32] text-white cursor-pointer">Active Orders</button>
-            <button data-status="All" onclick="setOrderStatusFilter('All')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">All</button>
+            <button data-status="All" onclick="setOrderStatusFilter('All')" class="order-status-pill px-3 py-1.5 rounded-full bg-[#7a0e32] text-white cursor-pointer">All Orders</button>
+            <button data-status="Active" onclick="setOrderStatusFilter('Active')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Active Orders</button>
             <button data-status="Pending" onclick="setOrderStatusFilter('Pending')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Pending</button>
             <button data-status="Confirmed" onclick="setOrderStatusFilter('Confirmed')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Confirmed</button>
             <button data-status="Processing" onclick="setOrderStatusFilter('Processing')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Processing</button>
@@ -751,7 +751,7 @@
             <button data-status="Delivered" onclick="setOrderStatusFilter('Delivered')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Delivered</button>
             <button data-status="Cancelled" onclick="setOrderStatusFilter('Cancelled')" class="order-status-pill px-3 py-1.5 rounded-full bg-white border border-[#ecd7df] text-[#4a0920] cursor-pointer">Cancelled</button>
           </div>
-          <input type="hidden" id="order-status-filter" value="Active">
+          <input type="hidden" id="order-status-filter" value="All">
 
           <!-- Mobile Orders Cards (< md) -->
           <div id="admin-orders-mobile-list" class="md:hidden space-y-3"></div>
@@ -2844,8 +2844,23 @@
       filterAndRenderOrders();
     }
 
+    function updateOrderStatusPillCounts() {
+      const counts = { All: adminOrders.length, Active: 0, Pending: 0, Confirmed: 0, Processing: 0, 'Packing in Cold Box': 0, Shipped: 0, Delivered: 0, Cancelled: 0 };
+      adminOrders.forEach(o => {
+        const st = o.order_status || 'Pending';
+        if (counts[st] !== undefined) counts[st]++;
+        if (st !== 'Cancelled' && st !== 'Delivered') counts.Active++;
+      });
+      const baseLabels = { All: 'All Orders', Active: 'Active Orders', Pending: 'Pending', Confirmed: 'Confirmed', Processing: 'Processing', 'Packing in Cold Box': 'Cold Box', Shipped: 'Shipped', Delivered: 'Delivered', Cancelled: 'Cancelled' };
+      document.querySelectorAll('#order-status-pills .order-status-pill').forEach(btn => {
+        const key = btn.getAttribute('data-status');
+        if (baseLabels[key]) btn.textContent = `${baseLabels[key]} (${counts[key] ?? 0})`;
+      });
+    }
+
     function filterAndRenderOrders() {
-      const statusVal = document.getElementById('order-status-filter')?.value || 'Active';
+      updateOrderStatusPillCounts();
+      const statusVal = document.getElementById('order-status-filter')?.value || 'All';
       const payVal = document.getElementById('order-payment-filter')?.value || 'All';
       const searchVal = (document.getElementById('order-search-input')?.value || '').toLowerCase().trim();
 
@@ -2909,7 +2924,10 @@
                 <span class="text-[10px] text-[#8d6673]">${new Date(o.created_at || Date.now()).toLocaleDateString('en-IN')}</span>
               </td>
               <td class="p-4">
-                <span class="font-bold text-[#330d1a] block">${custName}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-[#330d1a]">${custName}</span>
+                  ${o.is_guest || !o.user_uid ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-bold">GUEST</span>' : ''}
+                </div>
                 <span class="text-[#6d4b57] font-mono text-[11px]">${custPhone}</span>
               </td>
               <td class="p-4 max-w-xs">
@@ -3605,6 +3623,10 @@
 
       if (targetId === 'tab-whatsapp') {
         loadWhatsAppQueueStatus();
+      } else if (targetId === 'tab-orders') {
+        loadAdminOrders();
+      } else if (targetId === 'tab-users') {
+        loadAdminUsers();
       }
     }
 

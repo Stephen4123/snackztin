@@ -945,11 +945,12 @@ app.post('/api/orders', async (req, res) => {
       return res.status(400).json({ error: 'Cart cannot be empty' });
     }
 
+    const isGuest = Boolean(req.body.isGuest);
     const authUser = getUserFromRequest(req);
-    let finalUserUid = authUser ? authUser.id : (req.body.userUid || null);
+    let finalUserUid = isGuest ? null : (authUser ? authUser.id : (req.body.userUid || null));
 
-    // If customer is signed in or phone matches, link order and update saved address
-    if (finalUserUid && (customer.address || customer.city || customer.pincode)) {
+    // If customer is signed in (and not ordering as guest), link order and update saved address
+    if (!isGuest && finalUserUid && (customer.address || customer.city || customer.pincode)) {
       try {
         const userRef = db.collection(COLLECTIONS.USERS).doc(finalUserUid);
         const userSnap = await userRef.get();
@@ -962,7 +963,7 @@ app.post('/api/orders', async (req, res) => {
           await userRef.update(addressUpdates);
         }
       } catch (_) {}
-    } else if (!finalUserUid && customer.phone) {
+    } else if (!isGuest && !finalUserUid && customer.phone) {
       try {
         const cleanP = normalizePhone(customer.phone);
         if (cleanP.length >= 10) {
@@ -974,6 +975,13 @@ app.post('/api/orders', async (req, res) => {
       } catch (_) {}
     }
 
+    const normalizedItems = items.map(it => ({
+      ...it,
+      id: it.id || it.productId || it.product_id || null,
+      quantity: Math.max(1, Number(it.quantity) || 1),
+      price: Number(it.price) || 0
+    }));
+
     const orderId = 'ord_' + Date.now();
     const orderNumber = 'CHOC-' + Math.floor(100000 + Math.random() * 900000);
     const now = new Date().toISOString();
@@ -982,7 +990,7 @@ app.post('/api/orders', async (req, res) => {
       id: orderId,
       order_number: orderNumber,
       customer,
-      items,
+      items: normalizedItems,
       subtotal: Number(subtotal) || 0,
       discount: Number(discount) || 0,
       delivery_charge: Number(deliveryCharge) || 0,
@@ -994,6 +1002,7 @@ app.post('/api/orders', async (req, res) => {
       payment_method: req.body.paymentMethod || 'WhatsApp Order',
       payment_status: req.body.paymentStatus || 'Pending',
       order_status: req.body.orderStatus || 'Pending',
+      is_guest: isGuest || !finalUserUid,
       courier_name: '',
       tracking_number: '',
       remarks: req.body.remarks || '',
